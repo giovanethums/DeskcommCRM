@@ -49,3 +49,17 @@ Hotelaria, Honorários, Comandas, Catálogo de serviços, Lista de espera, Reser
 - Onde roda: o Deskcomm precisa de Supabase (nuvem ou no servidor) e de um servidor com Docker. Definir hospedagem antes da primeira entrega em produção.
 - Confirmar o que o painel da Dashfull já mostra.
 - Confirmar se ProxyBR, MiOn e ChipFlow têm API; até onde vai a API local do MoreLogin.
+
+## Blocos do construtor — decisões (14/12/2026)
+
+Prontos: Randomizador, API, Operações de campos. JavaScript fica para depois (risco de segurança sem caixa de areia; os outros blocos cobrem quase tudo).
+
+| Bloco | Decisão | Onde vale |
+| --- | --- | --- |
+| Ligar | Construir: a IA de voz (agente da D-API) liga para o lead com o resumo da conversa | Nutra e info |
+| Departamento | Construir, prioridade alta: manda a conversa para um setor (ex.: cobrança). O Deskcomm já tem setores, distribuição entre os atendentes do setor e o modo "vê só as suas / as do seu setor". Falta: kanban por departamento e acesso por oferta (funil) — cada cobrador vê só os leads dele, salvo acesso dado | Nutra e info |
+| Distribuidor | Construir: divide os leads do dia entre atendentes por porcentagem (como o do Datacrazy) | Nutra e info |
+| Notificar equipe | Construir | Nutra e info |
+| Venda aprovada e Pixel | Construir para x1 de info. No nutra quem marca a venda e manda ao TikTok é a presell da Dashfull: o conversor do funil nutra NÃO usa estes blocos | Info |
+| Menu, Carrossel, Botão PIX | Construir, depois dos acima | Info |
+| Pagamento por gateway, mídia por IA | Depois | — |
