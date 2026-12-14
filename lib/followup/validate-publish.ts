@@ -49,6 +49,8 @@ export const PUBLISH_ERROR_CODES = [
   'motivo_da_perda_ausente',
   'motivo_da_perda_invalido',
   'tag_ausente',
+  // Bloco API sem endereço https: a chamada nunca sairia.
+  'api_sem_endereco',
   // Seguimento do #3056 — o modelo de mensagem do passo não existe nesta conta
   // (importado de outra, ou apagado): o motor lançaria a cada envio.
   'modelo_inexistente',
@@ -289,8 +291,8 @@ function cicloDoEncadeamento(
  * recusava em silêncio; a recusa aqui é o erro que a pessoa lê no editor.
  */
 export const NOS_DA_SUPERFICIE: Record<FollowupFlowSurface, readonly NodeType[]> = {
-  followup: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'end'],
-  crm_automation: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'end'],
+  followup: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'end'],
+  crm_automation: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'end'],
   atendimento: ['trigger', 'collect', 'skill', 'end'],
 };
 
@@ -443,6 +445,7 @@ export const CONTA_NO_TETO: Record<NodeType, boolean> = {
   move_lead: false, // move o card no funil
   edit_lead_tag: false, // grava tag no lead
   randomizer: false, // só escolhe o caminho
+  http_request: false, // chama outro sistema, não fala com o cliente
   end: false, // desfecho
 };
 
@@ -936,6 +939,20 @@ function conferirTags(
   }
 }
 
+/** Bloco API publicado precisa de endereço https (a variável pode compor o resto). */
+function conferirEnderecoDaApi(
+  node: Extract<FlowNode, { type: 'http_request' }>,
+  errors: PublishValidationError[]
+): void {
+  if (!/^https:\/\/[^\s/{}]+/.test(node.config.url.trim())) {
+    errors.push({
+      node_id: node.id,
+      code: 'api_sem_endereco',
+      message: `A caixa "${node.label}" precisa de um endereço que comece com https://.`,
+    });
+  }
+}
+
 /**
  * Uma regra de condição que não pode decidir nada. O rascunho aceita todas estas
  * formas — trabalho pela metade precisa salvar —, mas publicada cada uma é uma
@@ -1295,6 +1312,7 @@ export function validateFlowForPublish(
   for (const node of [...nodes].sort(byId)) {
     if (node.type === 'move_lead') conferirEtapaDestino(node, contexto, errors);
     if (node.type === 'edit_lead_tag') conferirTags(node, errors);
+    if (node.type === 'http_request') conferirEnderecoDaApi(node, errors);
     if (node.type === 'action' && contexto.modelos !== undefined) {
       const { prontos, doCanal } = contexto.modelos;
       const cfg = node.config;

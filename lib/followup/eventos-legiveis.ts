@@ -143,6 +143,7 @@ const TIPO_DO_NO: Record<FlowNode["type"], string> = {
   move_lead: "Mover no funil",
   edit_lead_tag: "Editar tag",
   randomizer: "Randomizador",
+  http_request: "API",
   end: "Fim",
 };
 
@@ -223,6 +224,8 @@ export function resumoDoNo(node: FlowNode): NoDoDossie {
           ? `grava a(s) tag(s) ${node.config.tags.join(", ")} no lead — sem mensagem ao cliente`
           : "grava tag no lead, ainda sem destino escolhido — sem mensagem ao cliente",
       };
+    case "http_request":
+      return { ...base, resumo: `chama ${node.config.metodo} ${node.config.url || "(sem endereço)"} — sem mensagem ao cliente` };
     case "randomizer":
       return { ...base, resumo: `sorteia um caminho: ${node.config.caminhos.map((c) => `${c.label} (peso ${c.peso})`).join(", ")}` };
     case "end":

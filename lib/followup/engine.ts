@@ -33,7 +33,8 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { idiomaDoAviso, preencher } from "@/lib/i18n/idioma-do-aviso";
 import { IDIOMA_PADRAO, normalizarIdioma, type Idioma } from "@/lib/i18n/idiomas";
 
-import { flowGraphSchema, type FlowGraph, type FlowNode, type ReplySaveTo } from "./graph-schema";
+import { flowGraphSchema, HTTP_SUCESSO_BRANCH_ID, type FlowGraph, type FlowNode, type ReplySaveTo } from "./graph-schema";
+import { chamarApiDoFluxo } from "./chamada-de-api";
 import { TETO_DE_PASSOS_DO_MOTOR } from "./custo-no-motor";
 import { enviosJaFeitos, redacoesDoPasso, redacoesNaOrdemDaVez } from "./variacoes-do-passo";
 import {
@@ -303,6 +304,16 @@ export interface AdminClient {
    * Nó `edit_lead_tag` (#2065): merge idempotente de tags no lead — a MESMA
    * `add_tag` do motor de automação. Opcional pelas mesmas razões acima.
    */
+  /**
+   * Bloco API: faz a chamada configurada e grava no negócio os campos pedidos da
+   * resposta. Opcional como os irmãos; ausente = a saída é "Erro".
+   */
+  chamarApiDoFluxo?(item: {
+    organization_id: string;
+    contact_id: string;
+    enrollment_id: string;
+    config: Extract<FlowNode, { type: "http_request" }>["config"];
+  }): Promise<{ ok: boolean; status: number | null }>;
   editarTagDoLead?(item: {
     organization_id: string;
     contact_id: string;
@@ -1269,7 +1280,9 @@ async function processEnrollment(
     // O `condition` só entra aqui por causa de `last_outcome`: o desfecho do
     // passo anterior mora nos eventos (evento `ai_classified`), e sem lê-los o
     // motor avaliava a condição contra `null` fixo — controle decorativo.
-    node.type === "condition";
+    node.type === "condition" ||
+    // Bloco API: o evento do passo diz se a chamada JÁ foi feita (replay não chama de novo).
+    node.type === "http_request";
 
   if (precisaEventos) {
     events = await db.loadEnrollmentEvents(enrollment.id);
@@ -1351,6 +1364,34 @@ async function processEnrollment(
     }
   }
 
+  // Bloco API: a chamada é efeito e decide a saída, então acontece AQUI, antes da
+  // escolha. Se o evento deste passo já existe (o tick repetiu), a decisão gravada
+  // vale e o outro sistema NÃO é chamado de novo.
+  let respostaDaApi: { ok: boolean } | undefined;
+  if (node.type === "http_request") {
+    const passo = events.find((e) => e.idempotency_key === `${node.id}:${enrollment.steps_taken}`);
+    if (passo) {
+      respostaDaApi = { ok: (passo.payload as { class?: unknown } | null)?.class === HTTP_SUCESSO_BRANCH_ID };
+    } else {
+      try {
+        respostaDaApi = (await db.chamarApiDoFluxo?.({
+          organization_id: enrollment.organization_id,
+          contact_id: enrollment.contact_id,
+          enrollment_id: enrollment.id,
+          config: node.config,
+        })) ?? { ok: false };
+      } catch (err) {
+        logger.warn("followup_http_request_failed", {
+          organization_id: enrollment.organization_id,
+          enrollment_id: enrollment.id,
+          node_id: node.id,
+          error: err instanceof Error ? err.message.slice(0, 200) : String(err),
+        });
+        respostaDaApi = { ok: false };
+      }
+    }
+  }
+
   const nextAlways = selectEdge(graph.edges, node.id, { type: "always" });
   const proximo = nextAlways ? (graph.nodes.find((n) => n.id === nextAlways.target) ?? null) : null;
 
@@ -1373,6 +1414,7 @@ async function processEnrollment(
     repeatTaken,
     repeatTotal,
     proximo,
+    respostaDaApi,
   });
   // A CONDIÇÃO É REAVALIADA AQUI, no instante do envio — ver
   // `condicao-antes-do-envio.ts`. A decisão tomada no nó de condição pode ter
@@ -1868,6 +1910,9 @@ export function createSupabaseAdminClient(admin: SupabaseClient): AdminClient {
      *   e `null` é a origem "indisponível" — nunca inventamos um id de evento
      *   que não existe no `event_log` para viajar no payload do evento gravado.
      */
+    async chamarApiDoFluxo(item) {
+      return chamarApiDoFluxo(admin, item);
+    },
     async editarTagDoLead(item) {
       const { data: lead, error } = await admin
         .from("crm_leads")

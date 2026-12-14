@@ -44,6 +44,7 @@ describe('graph-schema', () => {
         'edit_lead_tag',
         // Randomizador (fork do Giovane).
         'randomizer',
+        'http_request',
         'end',
       ]);
     });

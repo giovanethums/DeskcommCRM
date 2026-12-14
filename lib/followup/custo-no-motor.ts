@@ -36,6 +36,7 @@ export const CUSTO_NO_MOTOR: Record<NodeType, number> = {
   move_lead: 1,
   edit_lead_tag: 1,
   randomizer: 1,
+  http_request: 1,
   end: 1,
   // Dois ticks: arma e fecha.
   wait: 2,

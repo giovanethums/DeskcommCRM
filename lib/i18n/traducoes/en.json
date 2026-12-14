@@ -15471,5 +15471,21 @@
   "Nome do caminho": "Path name",
   "Peso": "Weight",
   "Adicionar caminho": "Add path",
-  "Cada lead é sorteado uma vez e fica sempre no mesmo caminho. A chance de cada caminho é o peso dele sobre a soma dos pesos.": "Each lead is drawn once and always stays on the same path. Each path's chance is its weight over the sum of the weights."
+  "Cada lead é sorteado uma vez e fica sempre no mesmo caminho. A chance de cada caminho é o peso dele sobre a soma dos pesos.": "Each lead is drawn once and always stays on the same path. Each path's chance is its weight over the sum of the weights.",
+  "Método": "Method",
+  "Cabeçalhos": "Headers",
+  "Nome do cabeçalho": "Header name",
+  "Valor do cabeçalho": "Header value",
+  "Adicionar cabeçalho": "Add header",
+  "Quem edita o fluxo vê o valor dos cabeçalhos. Use uma chave só para esta integração.": "Whoever edits the flow can see the header values. Use a key just for this integration.",
+  "Corpo (JSON)": "Body (JSON)",
+  "Guardar da resposta": "Save from the response",
+  "Caminho na resposta": "Path in the response",
+  "Se o outro sistema responder com sucesso, o fluxo segue por Sucesso; em erro, fora do ar ou sem resposta em 10 segundos, segue por Erro.": "If the other system responds successfully, the flow goes through Success; on error, outage or no answer within 10 seconds, it goes through Error.",
+  "sem endereço": "no address",
+  "GET (buscar)": "GET (fetch)",
+  "POST (enviar)": "POST (send)",
+  "PUT (substituir)": "PUT (replace)",
+  "PATCH (alterar)": "PATCH (update)",
+  "DELETE (apagar)": "DELETE (delete)"
 }

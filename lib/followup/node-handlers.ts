@@ -5,7 +5,7 @@ import { chaveDoMotivoDePerda } from "@/lib/leads/motivo-da-perda";
  * `engine.ts` owns the tick/DB orchestration; this file only decides "given
  * this node + these facts, what happens next" so it's testable without Postgres.
  */
-import { NO_REPLY_BRANCH_ID, REPEAT_BODY_BRANCH_ID, REPEAT_DONE_BRANCH_ID, SEM_DATA_BRANCH_ID, nodeBranches } from "./graph-schema";
+import { HTTP_SUCESSO_BRANCH_ID, NO_REPLY_BRANCH_ID, REPEAT_BODY_BRANCH_ID, REPEAT_DONE_BRANCH_ID, SEM_DATA_BRANCH_ID, nodeBranches } from "./graph-schema";
 import type { FlowEdge, FlowNode, ReplySaveTo } from "./graph-schema";
 import { alvoDaEsperaPorData, avaliarDataRelativa, ehOpDeData, type OpDeData } from "./condicao-por-data";
 import { avaliarNota, ehCampoDeNota, type CampoDaNota } from "./condicao-por-nota";
@@ -778,6 +778,8 @@ export function processNode(input: {
    *  pelo engine com `inboundEContinuacaoDaClassificacao`; ausente = não é
    *  continuação (corta), o comportamento de antes da #5752. */
   continuacaoDaClassificacao?: boolean;
+  /** http_request: o desfecho da chamada, feita pelo engine antes desta escolha (ou lido do evento no replay). */
+  respostaDaApi?: { ok: boolean };
   /** Last inbound `messages.body` for this contact/conversation — engine loads on `match_reply` + wokeEarly. */
   lastInboundBody?: string;
   /** action occupancy guard: a `turn_enqueued` event for THIS stay on the action node already
@@ -1234,6 +1236,16 @@ export function processNode(input: {
       const edge = selectEdge(edges, node.id, { type: "always" });
       if (!edge) return { kind: "fail", error: `edit_lead_tag node "${node.id}" has no outbound edge` };
       return { kind: "advance", next_node_id: edge.target, next_eval_at: clock() };
+    }
+
+    case "http_request": {
+      // A chamada acontece no engine (efeito); aqui só a escolha da saída.
+      const ok = input.respostaDaApi?.ok === true;
+      const edge = ok
+        ? (selectEdge(edges, node.id, { type: "branch", branch_id: HTTP_SUCESSO_BRANCH_ID }) ?? null)
+        : selectEdge(edges, node.id, { type: "always" });
+      if (!edge) return { kind: "fail", error: `http_request node "${node.id}" has no edge for ${ok ? "sucesso" : "erro"}` };
+      return { kind: "advance", next_node_id: edge.target, next_eval_at: clock(), class: ok ? HTTP_SUCESSO_BRANCH_ID : "erro" };
     }
 
     case "randomizer": {

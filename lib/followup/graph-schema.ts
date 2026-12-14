@@ -35,6 +35,9 @@ export const NODE_TYPES = [
   // mensagem/oferta. O caminho sorteado vai no evento (`class`), e é por ele que
   // o resultado de cada caminho é medido até o pagamento.
   'randomizer',
+  // Bloco API (fork do Giovane): chama outro sistema (Dashfull, CEP, D-API,
+  // Payt…), grava campos da resposta no negócio e sai por "Sucesso" ou "Erro".
+  'http_request',
   'end',
 ] as const;
 export type NodeType = (typeof NODE_TYPES)[number];
@@ -459,6 +462,39 @@ export const randomizerConfigSchema = z.strictObject({
     .refine((cs) => new Set(cs.map((c) => c.id)).size === cs.length, { message: "ids de caminho repetidos" }),
 });
 
+/** A saída do bloco API quando o outro sistema respondeu 2xx. A de erro é o escape (`always`). */
+export const HTTP_SUCESSO_BRANCH_ID = 'sucesso';
+
+/**
+ * Nó `http_request` — o bloco API. `url`, cabeçalhos e corpo aceitam `{{variável}}`
+ * (o mesmo resolvedor da automação). `salvar` copia valores da resposta JSON
+ * (`caminho` com ponto: `pedido.status`) para campos do negócio (`custom_fields`).
+ *
+ * shortcut: o valor dos cabeçalhos fica no grafo, visível a quem edita o fluxo;
+ * cifrar em cofre de segredos quando houver integração com chave sensível.
+ */
+export const httpRequestConfigSchema = z.strictObject({
+  metodo: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']),
+  url: z.string().max(2000),
+  cabecalhos: z
+    .array(
+      z.strictObject({
+        nome: z.string().trim().min(1).max(100).regex(/^[A-Za-z0-9-]+$/, 'Nome de cabeçalho inválido.'),
+        valor: z.string().max(1000),
+      }),
+    )
+    .max(10),
+  corpo: z.string().max(10000).optional(),
+  salvar: z
+    .array(
+      z.strictObject({
+        caminho: z.string().trim().min(1).max(200),
+        campo: z.string().trim().min(1).max(64),
+      }),
+    )
+    .max(10),
+});
+
 /**
  * One rule of a `condition` node. In `branching: 'per_check'` it IS a branch,
  * so it carries the stable id an edge references and the label the handle shows
@@ -825,6 +861,17 @@ export const flowNodeSchema = z.discriminatedUnion('type', [
     }),
     config: randomizerConfigSchema,
   }),
+  // Bloco API: chama outro sistema e sai por Sucesso ou Erro.
+  z.strictObject({
+    id: z.string().min(1),
+    type: z.literal('http_request'),
+    label: z.string().min(1).max(60),
+    position: z.strictObject({
+      x: z.number(),
+      y: z.number(),
+    }),
+    config: httpRequestConfigSchema,
+  }),
   // End node: terminal state
   z.strictObject({
     id: z.string().min(1),
@@ -1089,6 +1136,18 @@ function fallbackBranch(label: string): FlowBranch {
  */
 export function nodeBranches(node: BranchableNode): FlowBranch[] {
   switch (node.type) {
+    case 'http_request':
+      return [
+        {
+          id: HTTP_SUCESSO_BRANCH_ID,
+          label: 'Sucesso',
+          check: null,
+          kind: 'match' as const,
+          condition: { type: 'branch' as const, branch_id: HTTP_SUCESSO_BRANCH_ID },
+        },
+        // Erro de rede, timeout, resposta fora de 2xx ou URL recusada.
+        fallbackBranch('Erro'),
+      ];
     case 'randomizer':
       return [
         ...node.config.caminhos.map((c) => ({

@@ -1014,3 +1014,12 @@ export const DESTINOS_DA_RESPOSTA: Record<DestinoDaResposta, string> = {
   contato: "Ficha do contato",
   negocio: "Card do negócio",
 };
+
+/** Os métodos do bloco API, como a tela os mostra. */
+export const METODOS_DA_API: Record<"GET" | "POST" | "PUT" | "PATCH" | "DELETE", string> = {
+  GET: "GET (buscar)",
+  POST: "POST (enviar)",
+  PUT: "PUT (substituir)",
+  PATCH: "PATCH (alterar)",
+  DELETE: "DELETE (apagar)",
+};
