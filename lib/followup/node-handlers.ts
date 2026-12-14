@@ -746,6 +746,24 @@ export function evaluateCondition(
  * do passo anterior) — aí não corta; qualquer outro wake corta, como antes
  * (#5759).
  */
+/**
+ * O caminho do randomizador para esta semente. Determinístico (hash da semente
+ * → posição em [0, soma dos pesos)), então a mesma inscrição sempre cai no mesmo
+ * caminho; entre inscrições diferentes a distribuição segue os pesos.
+ */
+export function sortearCaminho<T extends { peso: number }>(caminhos: readonly T[], semente: string): T {
+  const total = caminhos.reduce((acc, c) => acc + c.peso, 0);
+  // FNV-1a 32 bits: puro (este módulo também roda no navegador, pela fila do follow-up).
+  let n = 0x811c9dc5;
+  for (let i = 0; i < semente.length; i++) n = Math.imul(n ^ semente.charCodeAt(i), 0x01000193) >>> 0;
+  let alvo = n % total;
+  for (const c of caminhos) {
+    if (alvo < c.peso) return c;
+    alvo -= c.peso;
+  }
+  return caminhos[caminhos.length - 1] as T;
+}
+
 export function processNode(input: {
   node: FlowNode;
   edges: FlowEdge[];
@@ -1216,6 +1234,18 @@ export function processNode(input: {
       const edge = selectEdge(edges, node.id, { type: "always" });
       if (!edge) return { kind: "fail", error: `edit_lead_tag node "${node.id}" has no outbound edge` };
       return { kind: "advance", next_node_id: edge.target, next_eval_at: clock() };
+    }
+
+    case "randomizer": {
+      // Sorteio por peso, ESTÁVEL por inscrição: o motor pode repetir o passo
+      // (retry, claim de novo) e o lead não pode trocar de caminho no meio do teste.
+      const caminho = sortearCaminho(node.config.caminhos, `${enrollment.id}:${node.id}`);
+      const edge =
+        selectEdge(edges, node.id, { type: "branch", branch_id: caminho.id }) ??
+        selectEdge(edges, node.id, { type: "always" });
+      if (!edge) return { kind: "fail", error: `randomizer node "${node.id}" has no edge for path "${caminho.id}"` };
+      // `class` vai no payload do evento: é por ele que o resultado de cada caminho é medido.
+      return { kind: "advance", next_node_id: edge.target, next_eval_at: clock(), class: caminho.id };
     }
 
     case "end": {

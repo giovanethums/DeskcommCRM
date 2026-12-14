@@ -22,6 +22,7 @@ import { InternalTaskForm } from "./forms/InternalTaskForm";
 import { MatchReplyForm } from "./forms/MatchReplyForm";
 import { MoveLeadForm } from "./forms/MoveLeadForm";
 import { EditLeadTagForm } from "./forms/EditLeadTagForm";
+import { RandomizerForm } from "./forms/RandomizerForm";
 import { RepeatForm } from "./forms/RepeatForm";
 import { SkillForm } from "./forms/SkillForm";
 import { WaitForm } from "./forms/WaitForm";
@@ -174,6 +175,9 @@ export function NodeConfigPanel({
             config={node.data.config as ConfigOf<"edit_lead_tag">}
             onChange={(config) => onChange({ config })}
           />
+        )}
+        {type === "randomizer" && (
+          <RandomizerForm config={node.data.config as ConfigOf<"randomizer">} onChange={(config) => onChange({ config })} />
         )}
         {type === "end" && (
           <EndForm

@@ -8,6 +8,8 @@
  */
 
 export {
+  // randomizador do construtor de fluxos (fork do Giovane)
+  Shuffle,
   // navigation (inbox icon = Tray in Phosphor)
   Tray as Inbox,
   ListChecks,

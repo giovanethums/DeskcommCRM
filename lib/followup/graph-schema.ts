@@ -31,6 +31,10 @@ export const NODE_TYPES = [
   // fora desta fatia e é o passo seguinte da issue.
   'move_lead',
   'edit_lead_tag',
+  // Randomizador (fork do Giovane): sorteia um caminho por peso — teste A/B de
+  // mensagem/oferta. O caminho sorteado vai no evento (`class`), e é por ele que
+  // o resultado de cada caminho é medido até o pagamento.
+  'randomizer',
   'end',
 ] as const;
 export type NodeType = (typeof NODE_TYPES)[number];
@@ -436,6 +440,26 @@ export const editLeadTagConfigSchema = z.strictObject({
 });
 
 /**
+ * Nó `randomizer` — de 2 a 10 caminhos, cada um com um PESO (1 a 100). A chance
+ * de um caminho é o peso dele sobre a soma dos pesos: 50/50 é `[1, 1]` tanto
+ * quanto `[50, 50]`. O id do caminho é a chave da aresta (`branch`) e do
+ * relatório: renomear o rótulo não muda o histórico medido.
+ */
+export const randomizerConfigSchema = z.strictObject({
+  caminhos: z
+    .array(
+      z.strictObject({
+        id: edgeBranchIdSchema,
+        label: z.string().trim().min(1).max(40),
+        peso: z.number().int().min(1).max(100),
+      }),
+    )
+    .min(2, "O randomizador precisa de pelo menos 2 caminhos.")
+    .max(10, "No máximo 10 caminhos.")
+    .refine((cs) => new Set(cs.map((c) => c.id)).size === cs.length, { message: "ids de caminho repetidos" }),
+});
+
+/**
  * One rule of a `condition` node. In `branching: 'per_check'` it IS a branch,
  * so it carries the stable id an edge references and the label the handle shows
  * — identity lives on the rule itself, never in a parallel array that would
@@ -790,6 +814,17 @@ export const flowNodeSchema = z.discriminatedUnion('type', [
     }),
     config: editLeadTagConfigSchema,
   }),
+  // Randomizador: sorteia um caminho por peso (A/B).
+  z.strictObject({
+    id: z.string().min(1),
+    type: z.literal('randomizer'),
+    label: z.string().min(1).max(60),
+    position: z.strictObject({
+      x: z.number(),
+      y: z.number(),
+    }),
+    config: randomizerConfigSchema,
+  }),
   // End node: terminal state
   z.strictObject({
     id: z.string().min(1),
@@ -1054,6 +1089,19 @@ function fallbackBranch(label: string): FlowBranch {
  */
 export function nodeBranches(node: BranchableNode): FlowBranch[] {
   switch (node.type) {
+    case 'randomizer':
+      return [
+        ...node.config.caminhos.map((c) => ({
+          id: c.id,
+          label: c.label,
+          check: null,
+          kind: 'match' as const,
+          condition: { type: 'branch' as const, branch_id: c.id },
+        })),
+        // Escape obrigatório: um caminho sorteado que ficou sem ligação sai por aqui.
+        fallbackBranch(FALLBACK_OTHERS_LABEL),
+      ];
+
     case 'condition': {
       if (node.config.branching === 'per_check') {
         const branches: FlowBranch[] = node.config.checks.flatMap((check) =>

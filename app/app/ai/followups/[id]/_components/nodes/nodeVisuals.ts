@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-import { Bell, Play, Clock, GitBranch, Brain, ChatCircle, ArrowsClockwise, PaperPlaneTilt, Flag, Question, PuzzlePiece, Funnel, Tag } from "@/lib/ui/icons";
+import { Bell, Play, Clock, GitBranch, Brain, ChatCircle, ArrowsClockwise, PaperPlaneTilt, Flag, Question, PuzzlePiece, Funnel, Tag, Shuffle } from "@/lib/ui/icons";
 import type { FlowNode, NodeType } from "@/lib/followup/graph-schema";
 import { RESULTADOS_DO_FIM } from "@/lib/followup/vocabulario";
 import { NOS_DA_SUPERFICIE } from "@/lib/followup/validate-publish";
@@ -187,6 +187,20 @@ export const NODE_VISUALS: Record<NodeType, NodeVisual> = {
     defaultLabel: "Gravar tag no lead",
     defaultConfig: () => ({ tags: [] }),
   },
+  randomizer: {
+    type: "randomizer",
+    paletteLabel: "Randomizador",
+    icon: Shuffle,
+    chipClassName: "bg-accent-soft text-accent",
+    borderClassName: "border-l-accent-500",
+    defaultLabel: "Randomizador",
+    defaultConfig: () => ({
+      caminhos: [
+        { id: "caminho_a", label: "A", peso: 50 },
+        { id: "caminho_b", label: "B", peso: 50 },
+      ],
+    }),
+  },
   end: {
     type: "end",
     paletteLabel: "Fim",
@@ -302,6 +316,11 @@ export function describeNodeConfig(
     case "edit_lead_tag": {
       const c = config as ConfigOf<"edit_lead_tag">;
       return c.tags.length ? c.tags.join(", ") : t("sem tag escolhida");
+    }
+    case "randomizer": {
+      const c = config as ConfigOf<"randomizer">;
+      const total = c.caminhos.reduce((a, x) => a + x.peso, 0) || 1;
+      return c.caminhos.map((x) => `${x.label} ${Math.round((x.peso / total) * 100)}%`).join(" · ");
     }
     case "end": {
       const c = config as ConfigOf<"end">;
