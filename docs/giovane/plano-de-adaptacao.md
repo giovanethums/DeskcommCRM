@@ -33,7 +33,7 @@ Hotelaria, Honorários, Comandas, Catálogo de serviços, Lista de espera, Reser
 
 | Ordem | Peça | Situação no Deskcomm |
 | --- | --- | --- |
-| 1 | Adaptador D-API (conexão, envio, recebimento, mídia, status) | Não existe; os adaptadores ficam em `lib/channels/adapters` (WAHA, Meta, Telegram...) |
+| 1 | Adaptador D-API (conexão, envio, recebimento, mídia, status). **Sem QR Code no CRM:** o número é conectado uma única vez na D-API e o CRM só se liga a essa conexão pela API (chave e ID da instância), como o Datacrazy faz. O celular nunca fica pareado em dois lugares, o que derruba número | Não existe; os adaptadores ficam em `lib/channels/adapters` (WAHA, Meta, Telegram...) |
 | 2 | Construtor de fluxos completo: blocos que faltam (Mensagem com mídia e áudio, Randomizador, API/Webhook, Operações de campo, JavaScript, Menu, Carrossel, Botão PIX, Pagamento, Venda aprovada, Entrega de produto digital, Distribuidor, Intervalo inteligente, Pixel, Ligar, Departamento, Conexão de fluxo, Mídia por IA) | Existe o editor e o motor; faltam esses blocos |
 | 3 | Simulador de fluxo (responder como lead, pular esperas, simular eventos da Dashfull, ver o caminho e a resposta da IA, sem enviar nada) | Não existe |
 | 4 | Métricas por bloco (entraram, parados, avançaram) com filtro por criativo; randomizador medido até o pagamento | Não existe |
