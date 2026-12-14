@@ -15455,5 +15455,16 @@
   "remover a ação {id}": "remove action {id}",
   "adicionar uma mensagem ao canal conectado": "add a message to the connected channel",
   "Loja Integrada": "Loja Integrada",
-  "Os pedidos da Loja Integrada entram no CRM e mudam de status quando a loja avisa que foram pagos, enviados ou cancelados.": "Loja Integrada orders come into the CRM and change status when the store reports that they were paid, shipped or cancelled."
+  "Os pedidos da Loja Integrada entram no CRM e mudam de status quando a loja avisa que foram pagos, enviados ou cancelados.": "Loja Integrada orders come into the CRM and change status when the store reports that they were paid, shipped or cancelled.",
+  "Número conectado. As mensagens dele chegam ao Inbox.": "Number connected. Its messages arrive in the Inbox.",
+  "Número desconectado do CRM. Ele continua pareado no painel do fornecedor.": "Number disconnected from the CRM. It stays paired in the provider's panel.",
+  "Sessão": "Session",
+  "Conectar número pela API": "Connect number via API",
+  "O número já deve estar pareado no painel do fornecedor. Aqui não há QR Code: o CRM só se liga à sessão pela chave.": "The number must already be paired in the provider's panel. There is no QR code here: the CRM only links to the session with the key.",
+  "ID da sessão": "Session ID",
+  "Chave da API (secreta)": "API key (secret)",
+  "Segredo de assinatura dos webhooks (whsec_…)": "Webhook signing secret (whsec_…)",
+  "Ative a assinatura dos webhooks (HMAC) no painel do fornecedor e cole o segredo aqui. Chave e segredo ficam cifrados e não são mostrados de novo.": "Turn on webhook signing (HMAC) in the provider's panel and paste the secret here. The key and secret are stored encrypted and are not shown again.",
+  "Entendo que, ao conectar, este número passa a entregar as mensagens para este CRM e deixa de entregar para outro sistema que as recebia (por exemplo, o CRM antigo).": "I understand that, once connected, this number delivers its messages to this CRM and stops delivering them to any other system that received them (for example, the old CRM).",
+  "Números pela API": "Numbers via API"
 }
