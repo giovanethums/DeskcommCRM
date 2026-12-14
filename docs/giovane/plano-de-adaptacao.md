@@ -83,9 +83,11 @@ Decisão: tokens de integração e ferramentas MCP valem para a organização in
 
 O aquecedor será próprio, dentro da Dashfull, construído DEPOIS do CRM. O objetivo é um comando só levar o número do aquecimento até a venda: número aquecido → conecta na D-API (sem QR no CRM) → cria a conexão no CRM já com a oferta (funil de entrada) → liga a presell da Dashfull.
 
-O que o CRM deixa pronto para isso:
-- a conexão D-API como ferramenta MCP (`conectarNumeroApi` já existe; falta expor), recebendo sessão, chave e a oferta de entrada;
-- a escolha da oferta na mesma chamada (`channel_sessions.entry_pipeline_id`), para o número já cair isolado na oferta certa;
-- um evento de "número conectado" que a Dashfull possa ouvir (webhook de saída) para ligar a presell.
+O que o CRM já deixa pronto (feito em 14/12/2026):
+- ferramenta MCP `crm_connect_api_number` (só admin, só por chave de integração, fora do turno da IA): recebe sessão, chave, segredo e `pipeline_id`; chave e segredo não vão para o registro;
+- a oferta escolhida na conexão, na tela (Conexões › Números pela API › "Oferta (funil de entrada)") e no comando: grava `channel_sessions.entry_pipeline_id`; oferta de outra conta ou arquivada é recusada antes de mexer na entrega;
+- o gatilho "Quando um número de WhatsApp for conectado" (`channel.connected`) nas automações: uma regra com webhook de saída para a Dashfull recebe `channel_session_id`, `session_id`, `phone_number`, `pipeline_id` e `reconectado`.
+
+Falta só do lado da Dashfull: criar o endereço que recebe esse aviso e liga a presell.
 
 O aquecedor, quando existir, só precisa chamar essa ferramenta quando o número terminar de aquecer.

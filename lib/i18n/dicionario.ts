@@ -20908,6 +20908,7 @@ export const DICIONARIO: Traducoes = {
   "Quando ficar N dias sem mensagem": { es: "Cuando pasen N días sin mensaje" },
   "Quando um lead ficar N dias na mesma etapa": { es: "Cuando un lead lleve N días en la misma etapa" },
   "Quando uma ligação recebida não for atendida": { es: "Cuando una llamada recibida no sea atendida" },
+  "Quando um número de WhatsApp for conectado": { es: "Cuando se conecte un número de WhatsApp" },
   "Quando o cliente responder a nota de 1 a 5": { es: "Cuando el cliente responda la nota de 1 a 5" },
   "Nota (1 a 5)": { es: "Nota (1 a 5)" },
   "Pedir nota de 1 a 5 ao cliente": { es: "Pedir nota de 1 a 5 al cliente" },

@@ -22,6 +22,7 @@ import { encryptWebhookSecret } from "@/lib/webhooks/secrets";
 import { CHANNEL_PROVIDER_DAPI } from "../capabilities";
 import { reactivateChannelSession } from "../reactivate";
 import { dapiRequest } from "../dapi/credentials";
+import { publicarNumeroConectado } from "./evento-de-conexao";
 
 /** Nome comercial do serviço, mostrado pela tela (que não pode nomeá-lo). */
 export const ROTULO_DO_CANAL = "D-API";
@@ -192,6 +193,9 @@ export async function conectarNumeroApi(
       { userId: input.userId, requestId: input.requestId, metadata: { provider: CHANNEL_PROVIDER_DAPI, dapi_session_id: sessionId } },
     );
     if (r.error) return { ok: false, reason: r.error.message ?? "Falha ao gravar a conexão.", status: 500 };
+    await publicarNumeroConectado(admin, {
+      organizationId: input.organizationId, channelSessionId: existente.id, sessionId, phoneNumber: telefone, pipelineId, reconectado: true,
+    });
     return { ok: true, channelSessionId: existente.id, webhookUrl, phoneNumber: telefone };
   }
 
@@ -202,6 +206,9 @@ export async function conectarNumeroApi(
     .maybeSingle();
   const id = (data as { id: string } | null)?.id ?? null;
   if (error || !id) return { ok: false, reason: error?.message ?? "Falha ao gravar a conexão.", status: 500 };
+  await publicarNumeroConectado(admin, {
+    organizationId: input.organizationId, channelSessionId: id, sessionId, phoneNumber: telefone, pipelineId, reconectado: false,
+  });
   return { ok: true, channelSessionId: id, webhookUrl, phoneNumber: telefone };
 }
 

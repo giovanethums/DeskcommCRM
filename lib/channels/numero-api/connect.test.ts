@@ -56,6 +56,13 @@ describe("conectarNumeroApi — oferta", () => {
     const r = await conectarNumeroApi(admin, { ...BASE, pipelineId: "funil-a" });
     expect(r).toMatchObject({ ok: true, channelSessionId: "novo-canal" });
     expect(inseridos[0]).toMatchObject({ entry_pipeline_id: "funil-a", entry_stage_id: null });
+    // O aviso para a Dashfull: o evento do número conectado, com a oferta no payload.
+    expect(inseridos[1]).toMatchObject({
+      event_type: "channel.connected",
+      entity_kind: "channel_session",
+      entity_id: "novo-canal",
+      payload: { pipeline_id: "funil-a", session_id: "sess-1", reconectado: false },
+    });
   });
 
   it("oferta de outra organização ou arquivada: recusa ANTES de mexer na entrega do fornecedor", async () => {

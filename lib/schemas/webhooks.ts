@@ -135,6 +135,12 @@ export const ENTIDADE_ESPERADA_POR_GATILHO = {
   // ele que a ação de WhatsApp precisa no contexto do motor; o telefone e o
   // `call_id` viajam no payload.
   "voice_call.missed": "contact",
+  // O NÚMERO FOI CONECTADO (fork do Giovane). Nasce em `conectarNumeroApi`
+  // (`lib/channels/numero-api/evento-de-conexao.ts`), pela tela ou pelo comando
+  // MCP, depois de a conexão gravar. A entidade é a CONEXÃO; o número, a sessão
+  // e a oferta viajam no payload. É o aviso que a Dashfull escuta, por webhook,
+  // para ligar a presell do número.
+  "channel.connected": "channel_session",
   // A NOTA DE 1 A 5 QUE O CLIENTE RESPONDEU (núcleo, PR da hotelaria). Nasce em
   // `capturarRespostaDeSatisfacao` (`lib/atendimento/satisfacao.ts`), depois do
   // UPDATE com CAS que gravou a nota — só a mensagem que ganhou emite. A
