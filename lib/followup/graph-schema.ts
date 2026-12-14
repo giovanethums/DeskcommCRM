@@ -38,6 +38,9 @@ export const NODE_TYPES = [
   // Bloco API (fork do Giovane): chama outro sistema (Dashfull, CEP, D-API,
   // Payt…), grava campos da resposta no negócio e sai por "Sucesso" ou "Erro".
   'http_request',
+  // Operações de campos (fork do Giovane): define, soma, subtrai, copia ou limpa
+  // campos do negócio, sem mensagem ao cliente.
+  'field_ops',
   'end',
 ] as const;
 export type NodeType = (typeof NODE_TYPES)[number];
@@ -496,6 +499,24 @@ export const httpRequestConfigSchema = z.strictObject({
 });
 
 /**
+ * Nó `field_ops` — até 10 operações em `crm_leads.custom_fields`, na ordem da
+ * lista. `valor` aceita `{{variável}}`; `de` é o campo de origem do `copiar`.
+ */
+export const OPERACOES_DE_CAMPO = ['definir', 'somar', 'subtrair', 'copiar', 'limpar'] as const;
+export const fieldOpsConfigSchema = z.strictObject({
+  operacoes: z
+    .array(
+      z.strictObject({
+        campo: z.string().trim().max(64),
+        op: z.enum(OPERACOES_DE_CAMPO),
+        valor: z.string().max(1000).optional(),
+        de: z.string().trim().max(64).optional(),
+      }),
+    )
+    .max(10),
+});
+
+/**
  * One rule of a `condition` node. In `branching: 'per_check'` it IS a branch,
  * so it carries the stable id an edge references and the label the handle shows
  * — identity lives on the rule itself, never in a parallel array that would
@@ -871,6 +892,17 @@ export const flowNodeSchema = z.discriminatedUnion('type', [
       y: z.number(),
     }),
     config: httpRequestConfigSchema,
+  }),
+  // Operações de campos: altera campos do negócio, sem mensagem.
+  z.strictObject({
+    id: z.string().min(1),
+    type: z.literal('field_ops'),
+    label: z.string().min(1).max(60),
+    position: z.strictObject({
+      x: z.number(),
+      y: z.number(),
+    }),
+    config: fieldOpsConfigSchema,
   }),
   // End node: terminal state
   z.strictObject({

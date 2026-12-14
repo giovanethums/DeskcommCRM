@@ -45,6 +45,7 @@ describe('graph-schema', () => {
         // Randomizador (fork do Giovane).
         'randomizer',
         'http_request',
+        'field_ops',
         'end',
       ]);
     });

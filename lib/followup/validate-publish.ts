@@ -51,6 +51,8 @@ export const PUBLISH_ERROR_CODES = [
   'tag_ausente',
   // Bloco API sem endereço https: a chamada nunca sairia.
   'api_sem_endereco',
+  // Operações de campos sem operação, ou operação sem o campo.
+  'operacao_sem_campo',
   // Seguimento do #3056 — o modelo de mensagem do passo não existe nesta conta
   // (importado de outra, ou apagado): o motor lançaria a cada envio.
   'modelo_inexistente',
@@ -291,8 +293,8 @@ function cicloDoEncadeamento(
  * recusava em silêncio; a recusa aqui é o erro que a pessoa lê no editor.
  */
 export const NOS_DA_SUPERFICIE: Record<FollowupFlowSurface, readonly NodeType[]> = {
-  followup: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'end'],
-  crm_automation: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'end'],
+  followup: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'field_ops', 'end'],
+  crm_automation: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'field_ops', 'end'],
   atendimento: ['trigger', 'collect', 'skill', 'end'],
 };
 
@@ -446,6 +448,7 @@ export const CONTA_NO_TETO: Record<NodeType, boolean> = {
   edit_lead_tag: false, // grava tag no lead
   randomizer: false, // só escolhe o caminho
   http_request: false, // chama outro sistema, não fala com o cliente
+  field_ops: false, // altera campos do negócio
   end: false, // desfecho
 };
 
@@ -939,6 +942,21 @@ function conferirTags(
   }
 }
 
+/** Operações de campos publicadas: ao menos uma, e todas com o campo (e a origem, no copiar). */
+function conferirOperacoes(
+  node: Extract<FlowNode, { type: 'field_ops' }>,
+  errors: PublishValidationError[]
+): void {
+  const ops = node.config.operacoes;
+  if (ops.length === 0 || ops.some((o) => !o.campo || (o.op === 'copiar' && !o.de))) {
+    errors.push({
+      node_id: node.id,
+      code: 'operacao_sem_campo',
+      message: `A caixa "${node.label}" tem operação sem campo — preencha o campo de cada operação.`,
+    });
+  }
+}
+
 /** Bloco API publicado precisa de endereço https (a variável pode compor o resto). */
 function conferirEnderecoDaApi(
   node: Extract<FlowNode, { type: 'http_request' }>,
@@ -1313,6 +1331,7 @@ export function validateFlowForPublish(
     if (node.type === 'move_lead') conferirEtapaDestino(node, contexto, errors);
     if (node.type === 'edit_lead_tag') conferirTags(node, errors);
     if (node.type === 'http_request') conferirEnderecoDaApi(node, errors);
+    if (node.type === 'field_ops') conferirOperacoes(node, errors);
     if (node.type === 'action' && contexto.modelos !== undefined) {
       const { prontos, doCanal } = contexto.modelos;
       const cfg = node.config;

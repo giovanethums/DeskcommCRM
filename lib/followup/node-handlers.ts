@@ -1229,6 +1229,13 @@ export function processNode(input: {
       return { kind: "advance", next_node_id: edge.target, next_eval_at: clock() };
     }
 
+    case "field_ops": {
+      // A gravação acontece no engine, depois do evento do passo (a trava contra repetir).
+      const edge = selectEdge(edges, node.id, { type: "always" });
+      if (!edge) return { kind: "fail", error: `field_ops node "${node.id}" has no outbound edge` };
+      return { kind: "advance", next_node_id: edge.target, next_eval_at: clock() };
+    }
+
     case "edit_lead_tag": {
       // #2065 — mesma passagem do `move_lead`: a tag nasce no motor, depois do
       // evento do passo, com a MESMA trava. Nenhuma mensagem sai daqui (por isso

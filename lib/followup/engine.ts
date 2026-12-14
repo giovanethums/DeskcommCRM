@@ -35,6 +35,7 @@ import { IDIOMA_PADRAO, normalizarIdioma, type Idioma } from "@/lib/i18n/idiomas
 
 import { flowGraphSchema, HTTP_SUCESSO_BRANCH_ID, type FlowGraph, type FlowNode, type ReplySaveTo } from "./graph-schema";
 import { chamarApiDoFluxo } from "./chamada-de-api";
+import { operarCamposDoLead } from "./operacoes-de-campo";
 import { TETO_DE_PASSOS_DO_MOTOR } from "./custo-no-motor";
 import { enviosJaFeitos, redacoesDoPasso, redacoesNaOrdemDaVez } from "./variacoes-do-passo";
 import {
@@ -314,6 +315,13 @@ export interface AdminClient {
     enrollment_id: string;
     config: Extract<FlowNode, { type: "http_request" }>["config"];
   }): Promise<{ ok: boolean; status: number | null }>;
+  /** Operações de campos: grava no negócio do contato. Opcional como os irmãos. */
+  operarCamposDoLead?(item: {
+    organization_id: string;
+    contact_id: string;
+    enrollment_id: string;
+    config: Extract<FlowNode, { type: "field_ops" }>["config"];
+  }): Promise<void>;
   editarTagDoLead?(item: {
     organization_id: string;
     contact_id: string;
@@ -863,6 +871,23 @@ async function applyResult(
           error: registroErr instanceof Error ? registroErr.message : String(registroErr),
         });
       }
+    }
+  }
+  if (result.kind === "advance" && !isReplay && node.type === "field_ops") {
+    try {
+      await db.operarCamposDoLead?.({
+        organization_id: enrollment.organization_id,
+        contact_id: enrollment.contact_id,
+        enrollment_id: enrollment.id,
+        config: node.config,
+      });
+    } catch (err) {
+      logger.warn("followup_field_ops_failed", {
+        organization_id: enrollment.organization_id,
+        enrollment_id: enrollment.id,
+        node_id: node.id,
+        error: err instanceof Error ? err.message.slice(0, 200) : String(err),
+      });
     }
   }
   if (result.kind === "advance" && !isReplay && node.type === "edit_lead_tag") {
@@ -1910,6 +1935,9 @@ export function createSupabaseAdminClient(admin: SupabaseClient): AdminClient {
      *   e `null` é a origem "indisponível" — nunca inventamos um id de evento
      *   que não existe no `event_log` para viajar no payload do evento gravado.
      */
+    async operarCamposDoLead(item) {
+      return operarCamposDoLead(admin, item);
+    },
     async chamarApiDoFluxo(item) {
       return chamarApiDoFluxo(admin, item);
     },

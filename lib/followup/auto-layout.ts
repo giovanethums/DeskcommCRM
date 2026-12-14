@@ -53,6 +53,7 @@ const TYPE_ORDER: Record<NodeType, number> = {
   edit_lead_tag: 8.6,
   randomizer: 9,
   http_request: 9,
+  field_ops: 9,
   end: 9,
 };
 

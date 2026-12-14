@@ -1023,3 +1023,12 @@ export const METODOS_DA_API: Record<"GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   PATCH: "PATCH (alterar)",
   DELETE: "DELETE (apagar)",
 };
+
+/** As operações do bloco Operações de campos, como a tela as mostra. */
+export const OPERACOES_DE_CAMPO_NA_TELA: Record<"definir" | "somar" | "subtrair" | "copiar" | "limpar", string> = {
+  definir: "Definir valor",
+  somar: "Somar",
+  subtrair: "Subtrair",
+  copiar: "Copiar de outro campo",
+  limpar: "Limpar",
+};

@@ -15487,5 +15487,14 @@
   "POST (enviar)": "POST (send)",
   "PUT (substituir)": "PUT (replace)",
   "PATCH (alterar)": "PATCH (update)",
-  "DELETE (apagar)": "DELETE (delete)"
+  "DELETE (apagar)": "DELETE (delete)",
+  "Operações (na ordem)": "Operations (in order)",
+  "Copiar do campo": "Copy from field",
+  "Adicionar operação": "Add operation",
+  "Os campos alterados aqui podem ser usados depois num bloco de Condição ou numa mensagem.": "Fields changed here can be used later in a Condition block or in a message.",
+  "sem operação": "no operation",
+  "Definir valor": "Set value",
+  "Somar": "Add",
+  "Subtrair": "Subtract",
+  "Copiar de outro campo": "Copy from another field"
 }
