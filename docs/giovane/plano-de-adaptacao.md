@@ -42,7 +42,7 @@ Hotelaria, Honorários, Comandas, Catálogo de serviços, Lista de espera, Reser
 | 6 | Integração Dashfull (pedido, pagamento, status, presell) por API e webhooks | Não existe |
 | 7 | Tradutor de fluxo (cópia por idioma e moeda, mídia incluída) | Não existe |
 | 8 | Gerenciador de anúncios Meta e TikTok dentro do CRM | Não existe |
-| 9 | MCP de controle da operação: proxy, aquecimento de chip, conexões D-API | Base MCP existe; ferramentas novas |
+| 9 | MCP de controle da operação: proxy, aquecimento de chip, conexões D-API | Base MCP existe; ferramentas novas. Ver "Comando único do número" abaixo |
 
 ## Pendências
 
@@ -77,3 +77,15 @@ Feito (migration 9719):
 Fechado (migration 9720): vendas registradas, propostas e itens, tarefas, anexos do negócio, mensagens agendadas e notas da conversa herdam a oferta do negócio ou da conversa por políticas restritivas. Conferência rota a rota: as rotas por id (notas, anexos e mídia, participantes, transferência, resumo do contato, cadências, agenda) leem pela sessão e já obedecem à regra; o service role só assina o link do arquivo depois dessa leitura. Relatórios abertos a atendente (`reports/*`, `metrics/funil|serie|metas`) leem pela sessão; os que leem pelo service role (`metrics/lost`, `contacts/[id]/personal`, propostas `send`) exigem gerente, que vê todas as ofertas. A busca devolve só ids e a tela lê pela sessão. Prova: `tests/invariants/acesso-por-oferta.test.ts`.
 
 Decisão: tokens de integração e ferramentas MCP valem para a organização inteira. Só o admin cria token, e a IA de vendas precisa enxergar a oferta que atende. Restringir um token a uma oferta fica para quando houver um caso real.
+
+
+## Comando único do número (decisão de 14/12/2026)
+
+O aquecedor será próprio, dentro da Dashfull, construído DEPOIS do CRM. O objetivo é um comando só levar o número do aquecimento até a venda: número aquecido → conecta na D-API (sem QR no CRM) → cria a conexão no CRM já com a oferta (funil de entrada) → liga a presell da Dashfull.
+
+O que o CRM deixa pronto para isso:
+- a conexão D-API como ferramenta MCP (`conectarNumeroApi` já existe; falta expor), recebendo sessão, chave e a oferta de entrada;
+- a escolha da oferta na mesma chamada (`channel_sessions.entry_pipeline_id`), para o número já cair isolado na oferta certa;
+- um evento de "número conectado" que a Dashfull possa ouvir (webhook de saída) para ligar a presell.
+
+O aquecedor, quando existir, só precisa chamar essa ferramenta quando o número terminar de aquecer.
