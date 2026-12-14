@@ -9546,6 +9546,12 @@ alter table public.channel_sessions
   add column if not exists telegram_bot_id text,
   add column if not exists telegram_token_encrypted bytea;
 
+-- dapi (migration 9718, fork do Giovane): conexão D-API pareada no painel da
+-- D-API; o CRM guarda só o sessionId e a chave cifrada. Antes das constraints.
+alter table public.channel_sessions
+  add column if not exists dapi_session_id text,
+  add column if not exists dapi_api_key_encrypted bytea;
+
 -- webchat (migration 9471, chat no site — Spec 36 F1): a chave pública e as origens
 -- nascem ANTES das constraints abaixo. A função das origens também, porque o CHECK
 -- de `webchat_allowed_origins` a referencia.
@@ -9585,7 +9591,7 @@ alter table public.channel_sessions
   -- (9342) somados AQUI — UM bloco só por constraint (não duplicar drop+add
   -- por migration).
   -- 'webchat' (9471, chat no site) somado aqui também.
-  check (provider = any (array['waha'::text, 'meta_cloud'::text, 'zernio'::text, 'wacalls'::text, 'zernio_social'::text, 'datafy'::text, 'telegram'::text, 'webchat'::text]));
+  check (provider = any (array['waha'::text, 'meta_cloud'::text, 'zernio'::text, 'wacalls'::text, 'zernio_social'::text, 'datafy'::text, 'telegram'::text, 'webchat'::text, 'dapi'::text]));
 end
 $x$;
 
@@ -9606,7 +9612,9 @@ alter table public.channel_sessions
     -- Bot do Telegram (migration 9342): endereça pelo id do robô.
     (provider = 'telegram'   and telegram_bot_id      is not null) or
     -- Chat no site (9471): endereça pela chave pública do widget.
-    (provider = 'webchat'    and webchat_public_key   is not null)
+    (provider = 'webchat'    and webchat_public_key   is not null) or
+    -- D-API (9718): endereça pelo sessionId da D-API.
+    (provider = 'dapi'       and dapi_session_id      is not null)
   );
 end
 $x$;
@@ -14854,7 +14862,7 @@ alter table public.webhook_events_log
   drop constraint if exists webhook_events_log_provider_check;
 alter table public.webhook_events_log
   add constraint webhook_events_log_provider_check check (provider in (
-    'waha', 'nuvemshop', 'generic', 'meta_cloud', 'zernio', 'datafy',
+    'waha', 'nuvemshop', 'generic', 'meta_cloud', 'zernio', 'datafy', 'dapi',
     -- (migration 0601) os provedores de cobrança do revendedor. A linha deles
     -- nasce com organization_id nulo e corpo {id,type}: é ponteiro, nunca o
     -- corpo do provedor, e fica invisível ao tenant pela própria policy.
@@ -101606,3 +101614,20 @@ create policy tenant_isolation_contacts_read on public.contacts
 do $f$ begin perform public.fn_normalizar_posse_do_public(); end $f$;
 
 notify pgrst, 'reload schema';
+
+
+-- ─── 9718 · canal D-API (fork do Giovane) ───────────────────────────────────
+create unique index if not exists channel_sessions_dapi_session_id_ativo_unique
+  on public.channel_sessions (dapi_session_id)
+  where archived_at is null and dapi_session_id is not null;
+
+do $x$
+begin
+  if to_regclass('public.channel_sessions') is not null then
+    comment on column public.channel_sessions.dapi_session_id is
+      'sessionId da D-API (número pareado no painel da D-API, nunca por QR no CRM). É o sessionRef deste canal.';
+    comment on column public.channel_sessions.dapi_api_key_encrypted is
+      'Chave da API da D-API, cifrada por fn_encrypt_oauth. Nunca volta à tela depois de gravada.';
+  end if;
+end
+$x$;

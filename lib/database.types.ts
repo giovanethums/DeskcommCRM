@@ -5740,6 +5740,8 @@ export type Database = {
           daily_message_limit: number;
           datafy_phone_number_id: string | null;
           datafy_token_encrypted: string | null;
+          dapi_api_key_encrypted: string | null;
+          dapi_session_id: string | null;
           datafy_waba_id: string | null;
           display_name: string | null;
           engine: string;
@@ -5788,6 +5790,8 @@ export type Database = {
           daily_message_limit?: number;
           datafy_phone_number_id?: string | null;
           datafy_token_encrypted?: string | null;
+          dapi_api_key_encrypted?: string | null;
+          dapi_session_id?: string | null;
           datafy_waba_id?: string | null;
           display_name?: string | null;
           engine?: string;
@@ -5835,6 +5839,8 @@ export type Database = {
           daily_message_limit?: number;
           datafy_phone_number_id?: string | null;
           datafy_token_encrypted?: string | null;
+          dapi_api_key_encrypted?: string | null;
+          dapi_session_id?: string | null;
           datafy_waba_id?: string | null;
           display_name?: string | null;
           engine?: string;

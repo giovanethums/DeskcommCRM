@@ -34,6 +34,8 @@ const CITA_POR_PROVIDER: Readonly<Record<string, boolean>> = {
   // `lib/channels/adapters/datafy.ts` e `webchat.ts` também não.
   datafy: false,
   webchat: false,
+  // `lib/channels/adapters/dapi.ts` — `contextInfo.stanzaId`.
+  dapi: true,
 };
 
 /** Este provider sabe citar? Desconhecido/nulo responde `false` (falha fechada). */

@@ -2,6 +2,7 @@
  * A porta de entrada do seam. Feature nenhuma importa `lib/waha/*` direto —
  * pede o adapter do provider da conversa e o descritor de capabilities.
  */
+import { dapiAdapter } from "./adapters/dapi";
 import { datafyAdapter } from "./adapters/datafy";
 import { metaCloudAdapter } from "./adapters/meta-cloud";
 import { telegramAdapter } from "./adapters/telegram";
@@ -23,6 +24,7 @@ const ADAPTERS: Record<ProviderDeMensagem, ChannelAdapter | null> = {
   datafy: datafyAdapter,
   telegram: telegramAdapter,
   webchat: webchatAdapter,
+  dapi: dapiAdapter,
 };
 
 /**

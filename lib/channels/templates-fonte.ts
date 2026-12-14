@@ -54,6 +54,8 @@ const FONTE: Record<ProviderDeMensagem, FonteDeTemplates | null> = {
   // Chat no site (Spec 36): texto livre na conversa aberta pelo visitante. Não há
   // definição aprovada a listar.
   webchat: null,
+  // D-API: texto livre a qualquer hora, como o canal por QR.
+  dapi: null,
 };
 
 /** `null` quando este canal não trabalha com definições aprovadas. */

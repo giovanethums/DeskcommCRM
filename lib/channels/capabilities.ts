@@ -46,6 +46,29 @@ export const CHANNEL_CAPABILITIES: Record<ProviderDeMensagem, ChannelCapabilitie
     marcaLidasPorMensagem: true,
     confirmaAckPorMensagem: true,
   },
+  // D-API: o mesmo WhatsApp por aparelho pareado do `waha`, hospedado pela D-API.
+  // Risco de banimento real (throttle armado); texto livre a qualquer hora.
+  // O que depende de rota ainda não implementada no adapter fica `false` até ser
+  // medido: agenda, etiquetas, Status, transmissão, editar/apagar e reação.
+  dapi: {
+    freeformOutsideWindow: true,
+    requiresTemplates: false,
+    canManageTemplates: false,
+    banRisk: true,
+    minIntervalMs: null,
+    voiceNote: "opus-only",
+    groups: "none",
+    costPerMessage: false,
+    alteraMensagemEnviada: false,
+    podeReagir: false,
+    transmissao: false,
+    phonebook: false,
+    whatsappLabels: false,
+    statusUpdates: false,
+    reportaConversao: false,
+    marcaLidasPorMensagem: true,
+    confirmaAckPorMensagem: true,
+  },
   // Hetero-restrição: não me banem, mas a Meta me proíbe e me cobra.
   meta_cloud: {
     freeformOutsideWindow: false,
@@ -322,6 +345,7 @@ export const CHANNEL_PROVIDER_ZERNIO: ChannelProvider = "zernio";
 export const CANAIS_QUE_RESPONDEM_ANTES: readonly string[] = [CHANNEL_PROVIDER_ZERNIO];
 /** Parceiro que espelha a Cloud API — canal opcional da instalação, desligado por padrão. */
 export const CHANNEL_PROVIDER_DATAFY: ChannelProvider = "datafy";
+export const CHANNEL_PROVIDER_DAPI: ChannelProvider = "dapi";
 /** Chamada de voz WhatsApp (spec 18). Não transporta mensagem — ver abaixo. */
 export const CHANNEL_PROVIDER_WACALLS: ChannelProvider = "wacalls";
 /** Bot do Telegram (Bot API, #3440) — canal de mensagem sem telefone. */
@@ -397,6 +421,8 @@ export const PROVIDERS_DE_MENSAGEM = [
   // Chat no site (Spec 36): texto livre na conversa aberta pelo visitante. Sem
   // telefone, pela mesma razão do Telegram.
   "webchat",
+  // D-API: WhatsApp por aparelho pareado, como o `waha`.
+  "dapi",
 ] as const satisfies readonly ProviderDeMensagem[];
 
 /**
@@ -424,6 +450,7 @@ export const PROVIDERS_DE_TELEFONE = [
   "meta_cloud",
   "zernio",
   "datafy",
+  "dapi",
 ] as const satisfies readonly Exclude<(typeof PROVIDERS_DE_MENSAGEM)[number], "zernio_social" | "telegram" | "webchat">[];
 
 /**

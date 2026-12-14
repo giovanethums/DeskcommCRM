@@ -35,7 +35,12 @@ export type ChannelProvider =
    * empresa. Sem telefone e sem rede por trás — o endereço é o `visitante_id` da
    * conversa. Ver `./adapters/webchat.ts` e a ausência dele em `PROVIDERS_DE_TELEFONE`.
    */
-  | "webchat";
+  | "webchat"
+  /**
+   * D-API (fork do Giovane): WhatsApp não oficial hospedado. O número é pareado
+   * no painel da D-API; o CRM só se liga à sessão (sessionId + chave), sem QR.
+   */
+  | "dapi";
 
 /**
  * Os providers que transportam MENSAGEM — o subconjunto sobre o qual a matriz
