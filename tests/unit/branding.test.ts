@@ -1034,6 +1034,11 @@ const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
     motivo:
       "endpoint da API da D-API (canal `dapi`, fork do Giovane): é para onde `lib/channels/dapi/credentials.ts` envia mensagens e consulta a sessão. Endpoint fixo do fornecedor.",
   },
+  "media.d-api.cloud": {
+    categoria: "FORNECEDOR",
+    motivo:
+      "host de mídia da D-API: `lib/channels/adapters/dapi.ts` só baixa anexos recebidos deste host (o link vem do webhook assinado; qualquer outro é recusado).",
+  },
   "api.telegram.org": {
     categoria: "FORNECEDOR",
     motivo:

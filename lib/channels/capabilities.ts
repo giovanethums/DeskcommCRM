@@ -67,7 +67,8 @@ export const CHANNEL_CAPABILITIES: Record<ProviderDeMensagem, ChannelCapabilitie
     statusUpdates: false,
     reportaConversao: false,
     marcaLidasPorMensagem: true,
-    confirmaAckPorMensagem: true,
+    // Entrega/leitura chegam por `message.delivered`/`message.read` e gravam `status`, não a coluna `ack`.
+    confirmaAckPorMensagem: false,
   },
   // Hetero-restrição: não me banem, mas a Meta me proíbe e me cobra.
   meta_cloud: {

@@ -27,10 +27,12 @@ import { ingestTelegramInbound } from "./bot/ingest";
 import { TELEGRAM_SECRET_HEADER, verifyTelegramSecretToken } from "./bot/webhook";
 import {
   CANAIS_QUE_RESPONDEM_ANTES,
+  CHANNEL_PROVIDER_DAPI,
   CHANNEL_PROVIDER_DATAFY,
   CHANNEL_PROVIDER_TELEGRAM,
   CHANNEL_PROVIDER_ZERNIO,
 } from "./capabilities";
+import { HEADER_ASSINATURA_DAPI, parseDapiWebhook, verifyDapiSignature } from "./dapi/webhook";
 import { canalGraphParceiroLigado } from "./graph-parceiro/credentials";
 import { graphPartnerRefsDaSessao } from "./graph-parceiro/session";
 import {
@@ -137,7 +139,8 @@ export function acceptsInboundWebhook(provider: string): boolean {
   return (
     provider === CHANNEL_PROVIDER_ZERNIO ||
     provider === CHANNEL_PROVIDER_SOCIAL ||
-    provider === CHANNEL_PROVIDER_TELEGRAM
+    provider === CHANNEL_PROVIDER_TELEGRAM ||
+    provider === CHANNEL_PROVIDER_DAPI
   );
 }
 
@@ -156,6 +159,10 @@ export function verifyInboundWebhookSignature(provider: string, raw: string, hea
   // exceção de protocolo deste fornecedor, sem equivalência com um HMAC.
   if (provider === CHANNEL_PROVIDER_TELEGRAM) {
     return verifyTelegramSecretToken(headers.get(TELEGRAM_SECRET_HEADER), secret);
+  }
+  // D-API: HMAC-SHA256 hex do corpo cru com o `whsec_` da conta (`dapi/webhook`).
+  if (provider === CHANNEL_PROVIDER_DAPI) {
+    return verifyDapiSignature(raw, headers.get(HEADER_ASSINATURA_DAPI), secret);
   }
   return verifyZernioSignature(raw, headers.get("x-zernio-signature"), secret);
 }
@@ -264,6 +271,8 @@ export async function handleInboundWebhook(
       return datafyInbound(admin, input);
     case CHANNEL_PROVIDER_TELEGRAM:
       return telegramInbound(admin, input);
+    case CHANNEL_PROVIDER_DAPI:
+      return dapiInbound(admin, input);
     default:
       // Token de um canal que não entra por aqui. É configuração trocada, não
       // ataque — mas processar seria ler o payload com o parser errado.
@@ -770,4 +779,74 @@ async function telegramInbound(
   });
 
   return { ok: true, body: { ...resultado } };
+}
+
+/**
+ * A D-API entra por aqui (fork do Giovane). O envelope é traduzido para os
+ * eventos do canal oficial (`dapi/webhook`) e gravado pelas MESMAS ingestões.
+ * A sessão do envelope tem de ser a desta conexão: o `sessionId` é o sessionRef.
+ */
+async function dapiInbound(admin: SupabaseClient, input: InboundWebhookInput): Promise<InboundWebhookOutcome> {
+  if (!verifyInboundWebhookSignature(input.session.provider, input.rawBody, input.headers, input.secret)) {
+    return { ok: false, code: "unauthorized", message: "bad_signature" };
+  }
+  let envelope: unknown;
+  try {
+    envelope = JSON.parse(input.rawBody);
+  } catch {
+    return { ok: false, code: "invalid_json", message: "invalid_json" };
+  }
+
+  const orgId = input.session.organization_id;
+  const { data: sessao, error } = await admin
+    .from("channel_sessions")
+    .select("dapi_session_id")
+    .eq("organization_id", orgId)
+    .eq("id", input.session.id)
+    .maybeSingle();
+  if (error) throw new Error(`dapi_session_lookup_failed: ${error.code ?? ""} ${error.message ?? ""}`.trim());
+  const nossaSessao = (sessao as { dapi_session_id?: string | null } | null)?.dapi_session_id ?? null;
+
+  const eventos = parseDapiWebhook(envelope);
+  const desfechos: string[] = [];
+  const falhas: string[] = [];
+  let pedirReentrega = false;
+  const anotarFalha = (tipo: string, r: IngestOutcome) => {
+    if (r.status !== "failed") return;
+    if (r.transitoria) pedirReentrega = true;
+    falhas.push(`${tipo}: ${r.reason}`);
+  };
+  const escopo = { organizationId: orgId, channelSessionId: input.session.id };
+
+  for (const e of eventos) {
+    // Evento de outra sessão da mesma conta D-API não entra nesta caixa de entrada.
+    if (!nossaSessao || e.phoneNumberId !== nossaSessao) {
+      desfechos.push("outra_sessao");
+      continue;
+    }
+    if (e.kind === "inbound_message") {
+      const r = await ingestMetaInbound(admin, e, escopo);
+      desfechos.push(r.status);
+      anotarFalha("mensagem", r);
+    } else if (e.kind === "outbound_echo") {
+      const r = await ingestMetaEcho(admin, e, escopo);
+      desfechos.push(`eco:${r.status}`);
+      anotarFalha("eco", r);
+    } else {
+      // `read` nunca é rebaixado para `delivered` (a D-API pode entregar fora de ordem).
+      let q = admin
+        .from("messages")
+        .update({ status: e.status, updated_at: new Date().toISOString() })
+        .eq("organization_id", orgId)
+        .eq("external_id", e.externalId);
+      if (e.status === "delivered") q = q.neq("status", "read");
+      await q;
+      desfechos.push("status");
+    }
+  }
+
+  const body = { received: eventos.length, outcomes: desfechos };
+  return falhas.length > 0
+    ? { ok: true, body, falhas: { motivos: falhas, transitoria: pedirReentrega } }
+    : { ok: true, body };
 }

@@ -111,7 +111,11 @@ export const dapiAdapter: ChannelAdapter = {
    * (15 min); o `fetch` segue o redirecionamento.
    */
   async fetchInboundMedia(input: ChannelTenantScope & { sessionRef: string; url: string; hintMime?: string | null }): Promise<FetchedMedia> {
-    const res = await fetch(input.url, { signal: AbortSignal.timeout(60_000) });
+    // A ingestão grava `meta-media:<link da D-API>` (ver `../dapi/webhook.ts`).
+    const link = input.url.startsWith("meta-media:") ? input.url.slice("meta-media:".length) : input.url;
+    // Só o host de mídia da D-API: o link vem do webhook, e baixar qualquer URL seria SSRF.
+    if (!link.startsWith("https://media.d-api.cloud/")) throw new Error("dapi_media_url_invalida");
+    const res = await fetch(link, { signal: AbortSignal.timeout(60_000) });
     if (!res.ok) throw new Error(`dapi_media_download_failed: ${res.status}`);
     const tamanho = Number(res.headers.get("content-length") ?? 0);
     if (tamanho > MAX_MEDIA_BYTES) throw new MediaTooLargeError();
