@@ -1029,6 +1029,11 @@ const HOSTS_DECLARADOS: Record<string, EntradaDeHost> = {
     motivo:
       "endpoint da Graph API do WhatsApp Cloud — 6 arquivos: envio de template, sincronização de modelos, validação de credencial, conversões e insights. É contrato da Meta, não escolha nossa.",
   },
+  "api.d-api.cloud": {
+    categoria: "FORNECEDOR",
+    motivo:
+      "endpoint da API da D-API (canal `dapi`, fork do Giovane): é para onde `lib/channels/dapi/credentials.ts` envia mensagens e consulta a sessão. Endpoint fixo do fornecedor.",
+  },
   "api.telegram.org": {
     categoria: "FORNECEDOR",
     motivo:
