@@ -313,11 +313,16 @@ describe("#4371 — o card só troca de dono pela transferência", () => {
     ).toBe(
       [
         "DELETE:crm_leads_delete",
+        // oferta_* (migration 9719): RESTRITIVAS, só tiram acesso (acesso por oferta).
+        "DELETE:oferta_crm_leads_delete",
         "DELETE:support_write_delete",
         "INSERT:crm_leads_insert",
+        "INSERT:oferta_crm_leads_insert",
         "INSERT:support_write_insert",
         "SELECT:crm_leads_select",
+        "SELECT:oferta_crm_leads_select",
         "UPDATE:crm_leads_update",
+        "UPDATE:oferta_crm_leads_update",
         "UPDATE:support_write_update",
       ].join("\n"),
     );

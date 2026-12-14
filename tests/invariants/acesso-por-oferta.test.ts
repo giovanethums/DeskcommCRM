@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { GOV_ADMIN, GOV_AGENT_A, GOV_AGENT_B, GOV_MANAGER, countAs, seedGov, sql, writeCountAs } from "./gov-helpers";
+import { GOV_ADMIN, GOV_AGENT_A, GOV_AGENT_B, GOV_MANAGER, GOV_VIEWER, countAs, seedGov, sql, writeCountAs } from "./gov-helpers";
 
 /**
  * Acesso por oferta (migration 9719, fork do Giovane). Org dedicada em 'all'
@@ -114,6 +114,19 @@ describe("acesso por oferta (9719)", () => {
            values ('${ORG}', '${P_B}', '${S_B}', 'Na oferta B', '${GOV_AGENT_A}')`,
       ),
     ).toBe(0);
+  });
+
+  it("a lista de membros é da organização: de fora lê zero, e authenticated não escreve", () => {
+    const membros = (u: string) => countAs(u, `select count(*) from public.pipeline_members where organization_id = '${ORG}';`);
+    expect(membros(GOV_AGENT_A)).toBeGreaterThan(0);
+    expect(membros(GOV_VIEWER)).toBe(0); // viewer só do GOV_ORG
+    let recusa = "";
+    try {
+      writeCountAs(GOV_ADMIN, `insert into public.pipeline_members (organization_id, pipeline_id, user_id) values ('${ORG}', '${P_A}', '${GOV_AGENT_B}')`);
+    } catch (err) {
+      recusa = String((err as { stderr?: string }).stderr ?? err);
+    }
+    expect(recusa).toMatch(/permission denied/);
   });
 
   it("oferta sem membros continua aberta (comportamento de antes)", () => {

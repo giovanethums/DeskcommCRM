@@ -38,7 +38,7 @@ export type ChannelProvider =
   | "webchat"
   /**
    * D-API (fork do Giovane): WhatsApp não oficial hospedado. O número é pareado
-   * no painel da D-API; o CRM só se liga à sessão (sessionId + chave), sem QR.
+   * no painel da D-API, e o CRM só se liga à sessão (sessionId + chave), sem QR.
    */
   | "dapi";
 
