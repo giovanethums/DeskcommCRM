@@ -63,3 +63,15 @@ Prontos: Randomizador, API, Operações de campos. JavaScript fica para depois (
 | Venda aprovada e Pixel | Construir para x1 de info. No nutra quem marca a venda e manda ao TikTok é a presell da Dashfull: o conversor do funil nutra NÃO usa estes blocos | Info |
 | Menu, Carrossel, Botão PIX | Construir, depois dos acima | Info |
 | Pagamento por gateway, mídia por IA | Depois | — |
+
+## Acesso por oferta e departamentos (14/12/2026)
+
+Feito (migration 9719):
+- `pipeline_members`: quem trabalha em cada oferta (funil). Oferta sem ninguém = aberta a todos.
+- Políticas restritivas no banco: o atendente só vê/edita negócio, conversa (pela oferta do número) e funil da oferta dele. Mensagens, atividades e vínculos herdam. Gerente e admin veem tudo. Provado em `tests/invariants/acesso-por-oferta.test.ts`.
+- Configurações › Funis: seção "Quem trabalha nesta oferta".
+- Setor (departamento) com kanban próprio (`attendant_sectors.pipeline_id`), em Equipe › Setores.
+- Bloco Departamento no construtor (`set_sector`), pela mesma régua da automação.
+- Já existia no Deskcomm e vale junto: distribuição entre os atendentes do setor, e "vê só as suas / as do seu setor".
+
+Pendente (caminhos que usam o service role e não passam pela RLS): rotas por id de conversa/negócio que leem pelo admin client (notas, participantes, anexos, transferência, resumo do contato), relatórios (`vendas`, `metrics/*`), cadências, propostas, mensagens agendadas, busca e ferramentas MCP. As telas principais (kanban, lista do funil, inbox, conversa, mensagens) usam a sessão e já respeitam a oferta.
