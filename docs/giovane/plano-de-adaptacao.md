@@ -1,0 +1,50 @@
+# Plano de adaptação — CRM do Giovane sobre o DeskcommCRM
+
+Base: fork `giovanethums/DeskcommCRM` (cópia de `melgarafael/DeskcommCRM`, dez/2026).
+Objetivo: substituir o Datacrazy e servir a qualquer modelo de x1 (COD, low ticket, produto digital, outros países), conectado à Dashfull por API e webhooks.
+
+## Regra de trabalho
+
+- **Desligar em vez de apagar.** O Deskcomm já tem módulos instaláveis, recursos opcionais e a tela "Quais menus aparecem". O que não usamos é desligado, não removido do código.
+- **Código nosso separado.** As peças novas ficam em pastas próprias (`lib/giovane/...`, adaptadores e nós novos). Assim conseguimos trazer as atualizações do Deskcomm original (merge da `main` dele) sem conflito.
+- **Apagar só quando atrapalhar.** Remoção de código só se uma peça quebrar ou pesar de verdade.
+- **Doutrina do projeto vale.** Migrations versionadas, isolamento por organização e testes antes de cada entrega (ver `CLAUDE.md`).
+
+## O que fica (já existe e serve)
+
+| Área | Onde está | Uso para nós |
+| --- | --- | --- |
+| Chat ao vivo, contatos, conversas | `app/app/inbox`, `lib/inbox`, `lib/contacts` | Atendimento x1 |
+| Kanban e funis | `app/app/kanban`, `lib/pipelines` | Etapas de venda e pós-venda |
+| Equipe, papéis, "Atendente só vê os seus" | `lib/team`, recursos opcionais | Acesso por papel |
+| Agentes de IA | `lib/ai`, `lib/agent-engine` | IA de vendas e cobrança |
+| Construtor visual de fluxos (follow-up) | `app/app/ai/followups/[id]` (FlowBuilder, React Flow), `lib/followup/engine.ts` | Base do nosso construtor |
+| Nós já prontos | Gatilho, Espera, Condição, Ação, Classificar (IA), Coletar, Aguardar resposta, Repetir, Mover lead, Etiqueta, Tarefa interna, Habilidade, Fim | Reaproveitados |
+| Conversões Meta e Google, captura de clique/origem | `lib/conversoes`, `lib/plataformas-de-anuncio` | Rastreio por criativo |
+| Servidor MCP e API v1 | `app/api/mcp`, `lib/mcp`, `app/api/v1` | Controle por fora e integração Dashfull |
+| Transcrição de áudio, link de pagamento, chamada de voz e fila de ligações | recursos opcionais | IA de ligação e cobrança |
+| Auditoria, custo e teto de gasto de IA | `lib/audit`, recursos opcionais | Controle |
+
+## O que é desligado
+
+Hotelaria, Honorários, Comandas, Catálogo de serviços, Lista de espera, Reservas, Ouvidoria, Amigo (clínicas), Cadências de e-mail, Campanha por e-mail, Propostas comerciais, Empresas e pessoas (B2B), Revisão por quilometragem, Agências, Loja Integrada, Nuvemshop, Chat no site, Robô do Telegram, Google Agenda, Agenda do Outlook, Videochamada Jitsi, API oficial da Meta (decisão: só conexão não oficial). Telefonia SIP fica desligada até a decisão da IA de ligação.
+
+## O que construímos
+
+| Ordem | Peça | Situação no Deskcomm |
+| --- | --- | --- |
+| 1 | Adaptador D-API (conexão, envio, recebimento, mídia, status) | Não existe; os adaptadores ficam em `lib/channels/adapters` (WAHA, Meta, Telegram...) |
+| 2 | Construtor de fluxos completo: blocos que faltam (Mensagem com mídia e áudio, Randomizador, API/Webhook, Operações de campo, JavaScript, Menu, Carrossel, Botão PIX, Pagamento, Venda aprovada, Entrega de produto digital, Distribuidor, Intervalo inteligente, Pixel, Ligar, Departamento, Conexão de fluxo, Mídia por IA) | Existe o editor e o motor; faltam esses blocos |
+| 3 | Simulador de fluxo (responder como lead, pular esperas, simular eventos da Dashfull, ver o caminho e a resposta da IA, sem enviar nada) | Não existe |
+| 4 | Métricas por bloco (entraram, parados, avançaram) com filtro por criativo; randomizador medido até o pagamento | Não existe |
+| 5 | Rastreio automático do criativo no lead (ctwa_clid, ID/link do anúncio, mídia) + conversão para Meta, TikTok, Kwai, Google | Meta e Google existem; faltam TikTok, Kwai e o recorte por criativo |
+| 6 | Integração Dashfull (pedido, pagamento, status, presell) por API e webhooks | Não existe |
+| 7 | Tradutor de fluxo (cópia por idioma e moeda, mídia incluída) | Não existe |
+| 8 | Gerenciador de anúncios Meta e TikTok dentro do CRM | Não existe |
+| 9 | MCP de controle da operação: proxy, aquecimento de chip, conexões D-API | Base MCP existe; ferramentas novas |
+
+## Pendências
+
+- Onde roda: o Deskcomm precisa de Supabase (nuvem ou no servidor) e de um servidor com Docker. Definir hospedagem antes da primeira entrega em produção.
+- Confirmar o que o painel da Dashfull já mostra.
+- Confirmar se ProxyBR, MiOn e ChipFlow têm API; até onde vai a API local do MoreLogin.
