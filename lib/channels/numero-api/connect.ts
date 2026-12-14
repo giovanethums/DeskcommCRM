@@ -121,30 +121,23 @@ export async function conectarNumeroApi(
   const telefone = fone ? fone.replace(/\D/g, "") || null : null;
 
   // A sessão já atende por outra conexão ativa (desta ou de outra organização)?
-  const { data: emUso, error: erroUso } = await admin
-    .from("channel_sessions")
-    .select("id, organization_id")
-    .eq("provider", CHANNEL_PROVIDER_DAPI)
-    .eq("dapi_session_id", sessionId)
-    .is("archived_at", null)
-    .limit(1);
-  if (erroUso) return { ok: false, reason: "Não foi possível conferir a sessão agora. Tente de novo.", status: 503 };
-  const ativa = (emUso as { id: string; organization_id: string }[] | null)?.[0] ?? null;
-  if (ativa && ativa.organization_id !== input.organizationId) {
+  const emUso = await sessaoDaApiEmOutraConexao(admin, sessionId);
+  if (emUso === "erro") return { ok: false, reason: "Não foi possível conferir a sessão agora. Tente de novo.", status: 503 };
+  if (emUso && emUso !== input.organizationId) {
     return { ok: false, reason: "Esta sessão já está conectada em outra conta.", status: 409 };
   }
 
   // Linha anterior desta organização com a mesma sessão (ativa ou arquivada) é reaproveitada.
-  const { data: anterior, error: erroAnterior } = await admin
+  // Lê as conexões D-API da organização e escolhe aqui: a ativa antes da arquivada.
+  const { data: anteriores, error: erroAnterior } = await admin
     .from("channel_sessions")
-    .select("id, archived_at, webhook_path_token")
+    .select("id, archived_at, webhook_path_token, dapi_session_id")
     .eq("organization_id", input.organizationId)
     .eq("provider", CHANNEL_PROVIDER_DAPI)
-    .eq("dapi_session_id", sessionId)
-    .order("archived_at", { ascending: true, nullsFirst: true })
-    .limit(1);
+    .order("archived_at", { ascending: true, nullsFirst: true });
   if (erroAnterior) return { ok: false, reason: "Não foi possível conferir a sessão agora. Tente de novo.", status: 503 };
-  const existente = (anterior as { id: string; archived_at: string | null; webhook_path_token: string | null }[] | null)?.[0] ?? null;
+  type Anterior = { id: string; archived_at: string | null; webhook_path_token: string | null; dapi_session_id: string | null };
+  const existente = ((anteriores as Anterior[] | null) ?? []).find((r) => r.dapi_session_id === sessionId) ?? null;
 
   const chaveCifrada = await encryptWebhookSecret(admin, apiKey);
   const segredoCifrado = await encryptWebhookSecret(admin, segredo);
@@ -191,4 +184,24 @@ export async function conectarNumeroApi(
   const id = (data as { id: string } | null)?.id ?? null;
   if (error || !id) return { ok: false, reason: error?.message ?? "Falha ao gravar a conexão.", status: 500 };
   return { ok: true, channelSessionId: id, webhookUrl, phoneNumber: telefone };
+}
+
+/**
+ * A sessão da D-API já entrega para uma conexão ATIVA? Devolve a organização dona
+ * (desta ou de outra conta), `null` se livre, ou "erro". Atravessa organizações de
+ * propósito: sem isso, conectar aqui trocaria o endereço de entrega de quem já atende.
+ */
+export async function sessaoDaApiEmOutraConexao(
+  admin: SupabaseClient,
+  sessionId: string,
+): Promise<string | null | "erro"> {
+  const { data, error } = await admin
+    .from("channel_sessions")
+    .select("organization_id")
+    .eq("provider", CHANNEL_PROVIDER_DAPI)
+    .eq("dapi_session_id", sessionId)
+    .is("archived_at", null)
+    .limit(1);
+  if (error) return "erro";
+  return (data as { organization_id: string }[] | null)?.[0]?.organization_id ?? null;
 }

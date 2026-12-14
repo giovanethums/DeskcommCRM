@@ -30,21 +30,24 @@ create policy tenant_isolation_pipeline_members_select on public.pipeline_member
 -- planejador reaproveitar dentro da mesma consulta.
 create or replace function public.fn_pode_ver_funil(p_org uuid, p_pipeline uuid)
 returns boolean
-language sql stable security definer
+language plpgsql stable security definer
 set search_path = public
 as $$
-  select
+begin
+  return (
     p_pipeline is null
-    or public.fn_is_platform_admin()
-    or coalesce(public.fn_user_role_in_org(p_org) in ('manager', 'admin'), false)
-    or not exists (
-      select 1 from public.pipeline_members m
-       where m.organization_id = p_org and m.pipeline_id = p_pipeline
-    )
-    or exists (
-      select 1 from public.pipeline_members m
-       where m.organization_id = p_org and m.pipeline_id = p_pipeline and m.user_id = auth.uid()
-    );
+      or public.fn_is_platform_admin()
+      or coalesce(public.fn_user_role_in_org(p_org) in ('manager', 'admin'), false)
+      or not exists (
+        select 1 from public.pipeline_members m
+         where m.organization_id = p_org and m.pipeline_id = p_pipeline
+      )
+      or exists (
+        select 1 from public.pipeline_members m
+         where m.organization_id = p_org and m.pipeline_id = p_pipeline and m.user_id = auth.uid()
+      )
+  );
+end;
 $$;
 
 revoke execute on function public.fn_pode_ver_funil(uuid, uuid) from public, anon;
@@ -53,16 +56,19 @@ grant execute on function public.fn_pode_ver_funil(uuid, uuid) to authenticated,
 -- A conversa é da oferta do NÚMERO por onde entrou. Número sem funil de entrada = aberto.
 create or replace function public.fn_pode_ver_conversa_da_oferta(p_org uuid, p_channel_session uuid)
 returns boolean
-language sql stable security definer
+language plpgsql stable security definer
 set search_path = public
 as $$
-  select
+begin
+  return (
     p_channel_session is null
-    or public.fn_pode_ver_funil(
-         p_org,
-         (select cs.entry_pipeline_id from public.channel_sessions cs
-           where cs.organization_id = p_org and cs.id = p_channel_session)
-       );
+      or public.fn_pode_ver_funil(
+           p_org,
+           (select cs.entry_pipeline_id from public.channel_sessions cs
+             where cs.organization_id = p_org and cs.id = p_channel_session)
+         )
+  );
+end;
 $$;
 
 revoke execute on function public.fn_pode_ver_conversa_da_oferta(uuid, uuid) from public, anon;

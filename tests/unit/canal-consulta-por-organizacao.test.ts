@@ -161,6 +161,16 @@ const LEITURAS_LEGITIMAS: ReadonlyArray<{
       "quem já atendia: a proteção que existe para não mexer no webhook de " +
       "ninguém passaria a autorizar exatamente isso.",
   },
+  {
+    arquivo: "lib/channels/numero-api/connect.ts",
+    funcao: "sessaoDaApiEmOutraConexao",
+    filtros: ["provider", "dapi_session_id", "archived_at"],
+    motivo:
+      "Fork do Giovane (D-API): mesma pergunta do robô do Telegram, feita ANTES de " +
+      "gravar o webhook-config — 'esta sessão já entrega para OUTRA conexão ativa?'. " +
+      "Sai só a organização dona, para recusar com 409. Filtrar por organization_id " +
+      "responderia 'livre' e o webhook-config trocaria a entrega de quem já atendia.",
+  },
 ];
 
 /** A consulta é EXATAMENTE a declarada (arquivo + função + conjunto de filtros)? */

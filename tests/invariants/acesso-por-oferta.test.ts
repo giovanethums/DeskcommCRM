@@ -129,6 +129,28 @@ describe("acesso por oferta (9719)", () => {
     expect(recusa).toMatch(/permission denied/);
   });
 
+  it("o que pertence ao negócio ou à conversa herda a oferta (9720)", () => {
+    sql(`
+      insert into public.vendas_registradas (organization_id, lead_id, valor_cents, data)
+        values ('${ORG}', '${L_A}', 100, current_date), ('${ORG}', '${L_B}', 200, current_date);
+      insert into public.crm_tasks (organization_id, lead_id, title)
+        values ('${ORG}', '${L_A}', 'Tarefa A'), ('${ORG}', '${L_B}', 'Tarefa B');
+      insert into public.crm_proposals (organization_id, lead_id, contact_id, titulo)
+        values ('${ORG}', '${L_A}', '${C1}', 'Proposta A'), ('${ORG}', '${L_B}', '${C2}', 'Proposta B');
+      insert into public.conversation_notes (organization_id, conversation_id, body)
+        values ('${ORG}', '${CONV_A}', 'nota A'), ('${ORG}', '${CONV_B}', 'nota B');
+      insert into public.mensagens_agendadas (organization_id, conversation_id, contact_id, channel_session_id, body, scheduled_at)
+        values ('${ORG}', '${CONV_A}', '${C1}', '${N1}', 'oi A', now() + interval '1 day'),
+               ('${ORG}', '${CONV_B}', '${C2}', '${N2}', 'oi B', now() + interval '1 day');
+    `);
+    const conta = (u: string, tabela: string) =>
+      countAs(u, `select count(*) from public.${tabela} where organization_id = '${ORG}';`);
+    for (const tabela of ["vendas_registradas", "crm_tasks", "crm_proposals", "conversation_notes", "mensagens_agendadas"]) {
+      expect({ tabela, agenteA: conta(GOV_AGENT_A, tabela) }).toEqual({ tabela, agenteA: 1 });
+      expect({ tabela, gerente: conta(GOV_MANAGER, tabela) }).toEqual({ tabela, gerente: 2 });
+    }
+  });
+
   it("oferta sem membros continua aberta (comportamento de antes)", () => {
     sql(`delete from public.pipeline_members where organization_id = '${ORG}' and pipeline_id = '${P_B}';`);
     expect(ve(GOV_AGENT_A, "crm_leads", L_B)).toBe(1);
