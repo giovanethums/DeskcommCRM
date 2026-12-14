@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiClient } from "@/lib/api/client";
 import { useT } from "@/hooks/i18n/useT";
+import { useFunis } from "@/hooks/campanhas/useDestinoDaCampanha";
 import { ChannelAiAccess } from "./ChannelAiAccess";
 
 /**
@@ -40,6 +41,8 @@ export function CanalNumeroApiClient() {
   const [chave, setChave] = useState("");
   const [segredo, setSegredo] = useState("");
   const [assumir, setAssumir] = useState(false);
+  const [oferta, setOferta] = useState<string | null>(null);
+  const { data: funis } = useFunis();
   const [ocupado, setOcupado] = useState<string | null>(null);
 
   const carregar = () => qc.invalidateQueries({ queryKey: ["canal-numero-api"] });
@@ -48,7 +51,7 @@ export function CanalNumeroApiClient() {
   const conectar = async () => {
     setOcupado("conectar");
     try {
-      await apiClient.post(ROTA, { session_id: sessao, api_key: chave, signing_secret: segredo, assumir_entrega: assumir });
+      await apiClient.post(ROTA, { session_id: sessao, api_key: chave, signing_secret: segredo, assumir_entrega: assumir, pipeline_id: oferta });
       // Chave e segredo saem da memória da tela assim que gravados: não voltam num GET.
       setSessao("");
       setChave("");
@@ -121,6 +124,26 @@ export function CanalNumeroApiClient() {
           <Input id="numero-api-segredo" type="password" value={segredo} onChange={(e) => setSegredo(e.target.value)} autoComplete="off" />
           <p className="text-xs text-muted-foreground">
             {t("Ative a assinatura dos webhooks (HMAC) no painel do fornecedor e cole o segredo aqui. Chave e segredo ficam cifrados e não são mostrados de novo.")}
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="numero-api-oferta">{t("Oferta (funil de entrada)")}</Label>
+          <select
+            id="numero-api-oferta"
+            className="w-full rounded-md border border-border bg-transparent px-2 py-1.5 text-sm"
+            value={oferta ?? ""}
+            onChange={(e) => setOferta(e.target.value || null)}
+          >
+            <option value="">{t("Sem oferta (usa o funil padrão)")}</option>
+            {(Array.isArray(funis) ? funis : []).map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name}
+              </option>
+            ))}
+          </select>
+          <p className="text-xs text-muted-foreground">
+            {t("As conversas que chegarem por este número caem nesta oferta, e só quem trabalha nela as vê.")}
           </p>
         </div>
 

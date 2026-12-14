@@ -132,6 +132,7 @@ const TETO: Readonly<Record<string, { tokens: number; motivo: string }>> = {
   "crm_list_webhook_source_events": { tokens: 229, motivo: BASE },
   "crm_get_channel_status": { tokens: 94, motivo: "#5427, @diogoamorim2: estado da conexão de cada número, sem entrada; só leitura" },
   "crm_get_ignored_device_messages": { tokens: 228, motivo: "mensagens do aparelho a ignorar, por canal: leitura da lista; só administrador, fora do turno do agente (`apenasHumano`)" },
+  "crm_connect_api_number": { tokens: 341, motivo: "fork do Giovane: conectar número pela API do fornecedor por comando (sem QR, já na oferta); só administrador, fora do turno do agente (`apenasHumano`)" },
   "crm_set_ignored_device_messages": { tokens: 362, motivo: "mensagens do aparelho a ignorar, por canal: grava a lista (texto que a mensagem contém); só administrador, fora do turno do agente (`apenasHumano`)" },
   "crm_list_automation_rules": { tokens: 99, motivo: BASE },
   "crm_list_automation_runs": { tokens: 229, motivo: BASE },
@@ -361,7 +362,8 @@ const TETO: Readonly<Record<string, { tokens: number; motivo: string }>> = {
 // +105 em `crm_get_lead_attachment` (o link curto, quando entregar o arquivo e
 // o aviso de que ele expira). MEDIDO pelo próprio teste nesta árvore, não
 // somado à mão: 51404.
-const TETO_TOTAL = 51404;
+// +341 de `crm_connect_api_number` (fork do Giovane). MEDIDO pelo próprio teste: 51745 = 51404 + 341.
+const TETO_TOTAL = 51745;
 
 const VARIANTE = "schedule_followup (com negócio)";
 

@@ -228,6 +228,9 @@ export const ALVO_DE_FUNIL: Record<string, AlvoDeFunil> = {
   crm_set_automation_rule_active: "sem_funil",
   // Configuração do canal (lista de textos do celular que a IA ignora): não toca funil nenhum.
   crm_set_ignored_device_messages: "sem_funil",
+  // Conectar número pela API (fork do Giovane): configuração do canal, só admin e `apenasHumano`.
+  // O `pipeline_id` é a oferta de ENTRADA do número, conferida contra a organização no seam.
+  crm_connect_api_number: "sem_funil",
   // Editar os assistentes de IA (só admin, por um aplicativo conectado como o
   // ChatGPT): mexem em `ai_agent_versions`, nunca em negócio. A barreira delas
   // é o papel `admin` + `apenasHumano` — o turno do agente não as monta.

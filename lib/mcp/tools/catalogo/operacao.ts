@@ -187,6 +187,17 @@ export const TOOLS_OPERACAO = declararTools([
     apenasHumano: true,
   },
   {
+    name: "crm_connect_api_number",
+    category: "write",
+    rotulo: "Conectar um número sem QR Code",
+    explicacao:
+      "Liga ao CRM um número já pareado no painel do fornecedor de WhatsApp, sem QR Code, e escolhe a oferta em que as conversas dele caem. O número deixa de entregar as mensagens para o sistema que as recebia antes.",
+    oQueToca: "Conexão do WhatsApp",
+    risco: "critico",
+    pacotes: ["organizar"],
+    apenasHumano: true,
+  },
+  {
     name: "crm_create_webhook_source",
     category: "write",
     rotulo: "Criar uma entrada automática de contatos",

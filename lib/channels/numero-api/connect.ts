@@ -95,8 +95,11 @@ export async function conectarNumeroApi(
     segredoDeAssinatura: string;
     assumirEntrega: boolean;
     webhookUrlBase: string;
-    userId: string;
+    /** Quem conectou; `null` quando foi um token de integração (MCP), que não é pessoa. */
+    userId: string | null;
     requestId: string;
+    /** A oferta (funil de entrada) em que o número entra. Ausente = mantém a atual. */
+    pipelineId?: string | null;
   },
 ): Promise<DesfechoDaConexao> {
   const sessionId = input.sessionId.trim();
@@ -119,6 +122,20 @@ export async function conectarNumeroApi(
   const fone = [info.profile?.phone, info.profile?.phoneNumber, info.session?.phone, info.session?.phoneNumber]
     .find((v): v is string => typeof v === "string" && v.length > 0) ?? null;
   const telefone = fone ? fone.replace(/\D/g, "") || null : null;
+
+  // A oferta é conferida antes de qualquer efeito: funil de outra organização ou arquivado não entra.
+  const pipelineId = input.pipelineId ?? null;
+  if (pipelineId) {
+    const { data: funil, error: erroFunil } = await admin
+      .from("crm_pipelines")
+      .select("id")
+      .eq("organization_id", input.organizationId)
+      .eq("id", pipelineId)
+      .eq("is_archived", false)
+      .maybeSingle();
+    if (erroFunil) return { ok: false, reason: "Não foi possível conferir a oferta agora. Tente de novo.", status: 503 };
+    if (!funil) return { ok: false, reason: "Oferta (funil) não encontrada ou arquivada.", status: 422 };
+  }
 
   // A sessão já atende por outra conexão ativa (desta ou de outra organização)?
   const emUso = await sessaoDaApiEmOutraConexao(admin, sessionId);
@@ -163,6 +180,8 @@ export async function conectarNumeroApi(
     display_name: telefone ?? sessionId,
     phone_number: telefone,
     status: "WORKING",
+    // Só com oferta escolhida: reconectar sem escolher não apaga a oferta que o número já tinha.
+    ...(pipelineId ? { entry_pipeline_id: pipelineId, entry_stage_id: null } : {}),
   };
 
   if (existente) {

@@ -46,6 +46,7 @@ import { crmSendMaterial, crmSendWhatsappMessage } from "./messages";
 // e devolve o `storage_path` que o envio acima aceita.
 import { crmUploadConversationMedia } from "./midia";
 import { crmPublishWhatsappStatus } from "./status";
+import { crmConnectApiNumber } from "./numero-api";
 import { crmStartConversationAndSend } from "./start-conversation";
 import {
   crmAssignConversation,
@@ -200,6 +201,7 @@ export const allTools: ReadonlyArray<McpToolDefinition> = [
   crmGetChannelStatus,
   crmGetIgnoredDeviceMessages,
   crmSetIgnoredDeviceMessages,
+  crmConnectApiNumber,
   crmListAutomationRules,
   crmListAutomationRuns,
   crmListTeamMembers,

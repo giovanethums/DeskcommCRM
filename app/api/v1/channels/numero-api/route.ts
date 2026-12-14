@@ -26,6 +26,8 @@ const conectarSchema = z.object({
   api_key: z.string().trim().min(10).max(500),
   signing_secret: z.string().trim().min(16).max(500),
   assumir_entrega: z.literal(true),
+  /** A oferta (funil de entrada) do número. Ausente ou nulo = sem oferta escolhida. */
+  pipeline_id: z.uuid().nullish(),
 });
 
 export async function GET(): Promise<NextResponse> {
@@ -76,6 +78,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     webhookUrlBase: basePublicaDaInstalacao(req),
     userId: authz.user.id,
     requestId,
+    pipelineId: parsed.data.pipeline_id ?? null,
   });
   if (!resultado.ok) return fail("invalid_request", resultado.reason, resultado.status, { requestId });
 
@@ -87,7 +90,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     resourceId: resultado.channelSessionId,
     requestId,
     // NUNCA a chave nem o segredo.
-    metadata: { canal: "numero_api", session_id: parsed.data.session_id },
+    metadata: { canal: "numero_api", session_id: parsed.data.session_id, entry_pipeline_id: parsed.data.pipeline_id ?? null },
   });
 
   return ok({ connected: true, channel_session_id: resultado.channelSessionId, phone_number: resultado.phoneNumber }, { requestId });

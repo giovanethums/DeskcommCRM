@@ -55,7 +55,8 @@ export interface ChannelSessionTarget {
 
 /** Quem pediu a volta. Sem ator, a entrada de auditoria não serviria de trilha. */
 export interface ChannelReactivationActor {
-  userId: string;
+  /** `null` quando quem pediu foi um token de integração, não uma pessoa. */
+  userId: string | null;
   requestId?: string | null;
   /** O que faz quem lê o histórico reconhecer o canal (provider, número…). */
   metadata?: Record<string, unknown>;
