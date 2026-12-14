@@ -543,11 +543,13 @@ export const sectorPatchSchema = z
      * fatia — apagar a cor é intenção explícita, não campo ausente.
      */
     color: corDaFilaSchema,
+    /** O kanban do departamento (migration 9719). `null` = sem funil próprio. */
+    pipeline_id: z.string().uuid().nullable(),
   })
   .partial()
   .strict()
   .refine((v) => Object.keys(v).length > 0, {
-    message: "Informe ao menos um campo (name, description, schedule ou color).",
+    message: "Informe ao menos um campo (name, description, schedule, color ou pipeline_id).",
   });
 export type SectorPatch = z.infer<typeof sectorPatchSchema>;
 

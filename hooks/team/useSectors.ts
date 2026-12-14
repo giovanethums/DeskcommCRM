@@ -35,6 +35,8 @@ export interface Sector {
    * jornada do atendente (`AvailabilitySchedule`).
    */
   schedule: AvailabilitySchedule;
+  /** O kanban do departamento (migration 9719). `null` = sem funil próprio. */
+  pipeline_id?: string | null;
 }
 
 const SECTORS_KEY = ["team", "sectors"] as const;

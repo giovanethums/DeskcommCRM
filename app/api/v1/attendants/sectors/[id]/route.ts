@@ -27,7 +27,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 
 export const dynamic = "force-dynamic";
 
-const SELECT_COLS = "id, name, description, color, created_at, updated_at";
+const SELECT_COLS = "id, name, description, color, pipeline_id, created_at, updated_at";
 const idSchema = z.string().uuid();
 
 export async function PATCH(
@@ -92,6 +92,10 @@ export async function PATCH(
   if (error) {
     if (error.code === "23505") {
       return fail("sector_name_taken", t("Já existe um setor com este nome."), 409, { requestId });
+    }
+    // A FK composta (9719) recusa funil de outra organização ou inexistente.
+    if (error.code === "23503") {
+      return fail("invalid_request", t("Funil não encontrado nesta organização."), 422, { requestId });
     }
     return fail("internal_error", error.message, 500, { requestId });
   }

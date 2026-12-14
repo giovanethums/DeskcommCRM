@@ -87,6 +87,12 @@ describe("acesso por oferta (9719)", () => {
     expect(leadsVistos(GOV_AGENT_B)).toBe(2);
   });
 
+  it("o funil da oferta do colega nem aparece no seletor", () => {
+    expect(ve(GOV_AGENT_A, "crm_pipelines", P_B)).toBe(0);
+    expect(ve(GOV_AGENT_A, "crm_pipelines", P_A)).toBe(1);
+    expect(ve(GOV_MANAGER, "crm_pipelines", P_B)).toBe(1);
+  });
+
   it("gerente e admin veem todas as ofertas", () => {
     expect(leadsVistos(GOV_MANAGER)).toBe(3);
     expect(leadsVistos(GOV_ADMIN)).toBe(3);

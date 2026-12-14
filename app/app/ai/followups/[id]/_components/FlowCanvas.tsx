@@ -76,6 +76,7 @@ import { EditLeadTagNode } from "./nodes/EditLeadTagNode";
 import { RandomizerNode } from "./nodes/RandomizerNode";
 import { HttpRequestNode } from "./nodes/HttpRequestNode";
 import { FieldOpsNode } from "./nodes/FieldOpsNode";
+import { SetSectorNode } from "./nodes/SetSectorNode";
 import { SkillNode } from "./nodes/SkillNode";
 
 const EMPTY_GRAPH: FlowGraph = { nodes: [], edges: [] };
@@ -104,6 +105,7 @@ const nodeTypes: NodeTypes = {
   randomizer: RandomizerNode,
   http_request: HttpRequestNode,
   field_ops: FieldOpsNode,
+  set_sector: SetSectorNode,
   end: EndNode,
   collect: CollectNode,
   skill: SkillNode,

@@ -39,6 +39,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { Clock, PencilSimple, Trash, X } from "@/lib/ui/icons";
 import { HorarioDoSetorDialog } from "@/app/app/team/_components/HorarioDoSetor";
+import { useFunis } from "@/hooks/campanhas/useDestinoDaCampanha";
 import { resumoDaJornada } from "@/lib/agenda/editor-de-jornada";
 import { ChipDeEtiqueta } from "@/components/tags/ChipDeEtiqueta";
 import { NOME_DO_TOM, PALETA_DE_ETIQUETAS } from "@/lib/tags/cor-da-etiqueta";
@@ -75,11 +76,12 @@ function SectorForm({
   isPending,
   submitLabel,
 }: {
-  initial?: { name: string; description: string | null; color: string | null };
+  initial?: { name: string; description: string | null; color: string | null; pipeline_id?: string | null };
   onSubmit: (v: {
     name: string;
     description: string | null;
     color?: string | null;
+    pipeline_id?: string | null;
   }) => Promise<unknown>;
   isPending: boolean;
   submitLabel: string;
@@ -88,6 +90,8 @@ function SectorForm({
   const [name, setName] = useState(initial?.name ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [color, setColor] = useState<string | null>(initial?.color ?? null);
+  const [funil, setFunil] = useState<string | null>(initial?.pipeline_id ?? null);
+  const { data: funis } = useFunis();
   const nomeValido = name.trim().length > 0;
 
   return (
@@ -103,7 +107,7 @@ function SectorForm({
             // Na CRIAÇÃO a cor não vai: a rota de POST não a conhece (o corpo é
             // estrito) e quem pinta um setor novo é o editar, com a paleta à
             // vista ao lado do chip que acabou de nascer.
-            ...(initial ? { color } : {}),
+            ...(initial ? { color, pipeline_id: funil } : {}),
           });
           if (!initial) {
             setName("");
@@ -137,6 +141,27 @@ function SectorForm({
           onChange={(e) => setDescription(e.target.value)}
         />
       </div>
+      {initial ? (
+        <div className="space-y-1.5">
+          <Label htmlFor="setor-funil">{t("Kanban do departamento")}</Label>
+          <select
+            id="setor-funil"
+            className="w-full rounded-md border border-border bg-transparent px-2 py-1.5 text-sm"
+            value={funil ?? ""}
+            onChange={(e) => setFunil(e.target.value || null)}
+          >
+            <option value="">{t("Sem kanban próprio")}</option>
+            {(funis ?? []).map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name}
+              </option>
+            ))}
+          </select>
+          <p className="text-xs text-muted-foreground">
+            {t("O funil onde este departamento acompanha os negócios (ex.: Cobrança). Quem vê o quê continua valendo por oferta e por atendente.")}
+          </p>
+        </div>
+      ) : null}
       {initial ? (
         <div className="space-y-1.5">
           <Label>{t("Cor do setor")}</Label>
@@ -426,7 +451,7 @@ export function SectorsClient({
               <DialogTitle>{t("Editar setor")}</DialogTitle>
             </DialogHeader>
             <SectorForm
-              initial={{ name: editing.name, description: editing.description, color: editing.color }}
+              initial={{ name: editing.name, description: editing.description, color: editing.color, pipeline_id: editing.pipeline_id ?? null }}
               isPending={update.isPending}
               submitLabel={t("Salvar")}
               onSubmit={async (v) => {

@@ -1229,6 +1229,13 @@ export function processNode(input: {
       return { kind: "advance", next_node_id: edge.target, next_eval_at: clock() };
     }
 
+    case "set_sector": {
+      // A troca de setor acontece no engine, depois do evento do passo (a trava contra repetir).
+      const edge = selectEdge(edges, node.id, { type: "always" });
+      if (!edge) return { kind: "fail", error: `set_sector node "${node.id}" has no outbound edge` };
+      return { kind: "advance", next_node_id: edge.target, next_eval_at: clock() };
+    }
+
     case "field_ops": {
       // A gravação acontece no engine, depois do evento do passo (a trava contra repetir).
       const edge = selectEdge(edges, node.id, { type: "always" });

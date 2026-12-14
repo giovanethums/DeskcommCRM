@@ -72,6 +72,7 @@ import { entradaDoInboxDeclarada } from "@/lib/leads/entrada-do-inbox";
 import { funisQueCasam } from "@/lib/pipelines/filtrar-funis";
 import { RolagemDeChegada, type Chegada } from "@/lib/ui/rolagem-de-chegada";
 import { AgentMappingSection, ancoraDoMapeamento } from "./_mapping";
+import { MembrosDaOferta } from "./_membros";
 import { StagesSection, ancoraDasEtapas } from "./_stages";
 import { CategoriasDePerda } from "./_categorias-de-perda";
 
@@ -699,6 +700,9 @@ function CardDoFunil({
           />
           <div className="border-t border-border pt-6">
             <AgentMappingSection pipelineId={pipeline.id} ancoraEtapas={ancoraDasEtapas(pipeline.id)} />
+          </div>
+          <div className="border-t border-border pt-6">
+            <MembrosDaOferta pipelineId={pipeline.id} podeEditar={podeEditarConfig} />
           </div>
         </div>
       </div>

@@ -145,6 +145,7 @@ const TIPO_DO_NO: Record<FlowNode["type"], string> = {
   randomizer: "Randomizador",
   http_request: "API",
   field_ops: "Operações de campos",
+  set_sector: "Departamento",
   end: "Fim",
 };
 
@@ -225,6 +226,8 @@ export function resumoDoNo(node: FlowNode): NoDoDossie {
           ? `grava a(s) tag(s) ${node.config.tags.join(", ")} no lead — sem mensagem ao cliente`
           : "grava tag no lead, ainda sem destino escolhido — sem mensagem ao cliente",
       };
+    case "set_sector":
+      return { ...base, resumo: "manda a conversa para um departamento — sem mensagem ao cliente" };
     case "field_ops":
       return { ...base, resumo: `altera ${node.config.operacoes.length} campo(s) do negócio — sem mensagem ao cliente` };
     case "http_request":

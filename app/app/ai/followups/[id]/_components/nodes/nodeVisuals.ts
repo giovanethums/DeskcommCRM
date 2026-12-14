@@ -187,6 +187,15 @@ export const NODE_VISUALS: Record<NodeType, NodeVisual> = {
     defaultLabel: "Gravar tag no lead",
     defaultConfig: () => ({ tags: [] }),
   },
+  set_sector: {
+    type: "set_sector",
+    paletteLabel: "Departamento",
+    icon: Funnel,
+    chipClassName: "bg-accent-soft text-accent",
+    borderClassName: "border-l-accent-500",
+    defaultLabel: "Mandar para o departamento",
+    defaultConfig: () => ({ sector_id: "" }),
+  },
   field_ops: {
     type: "field_ops",
     paletteLabel: "Operações de campos",
@@ -334,6 +343,10 @@ export function describeNodeConfig(
     case "edit_lead_tag": {
       const c = config as ConfigOf<"edit_lead_tag">;
       return c.tags.length ? c.tags.join(", ") : t("sem tag escolhida");
+    }
+    case "set_sector": {
+      const c = config as ConfigOf<"set_sector">;
+      return c.sector_id ? t("manda a conversa para o departamento") : t("sem departamento escolhido");
     }
     case "field_ops": {
       const c = config as ConfigOf<"field_ops">;

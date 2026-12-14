@@ -101703,20 +101703,52 @@ $$;
 revoke execute on function public.fn_pode_ver_conversa_da_oferta(uuid, uuid) from public, anon;
 grant execute on function public.fn_pode_ver_conversa_da_oferta(uuid, uuid) to authenticated, service_role;
 
--- RESTRITIVAS: entram em AND com as permissivas de visibilidade (dono, setor,
+-- RESTRITIVAS, uma por comando (nunca `for all`: a cerca de RBAC recusa ALL sem papel): entram em AND com as permissivas de visibilidade (dono, setor,
 -- participante), sem reescrever nenhuma delas. `to authenticated`: o service
 -- role ignora RLS de qualquer jeito, e as rotas que o usam filtram no código.
 drop policy if exists oferta_crm_leads on public.crm_leads;
-create policy oferta_crm_leads on public.crm_leads
-  as restrictive for all to authenticated
+drop policy if exists oferta_crm_leads_select on public.crm_leads;
+create policy oferta_crm_leads_select on public.crm_leads
+  as restrictive for select to authenticated
+  using (public.fn_pode_ver_funil(organization_id, pipeline_id));
+drop policy if exists oferta_crm_leads_insert on public.crm_leads;
+create policy oferta_crm_leads_insert on public.crm_leads
+  as restrictive for insert to authenticated
+  with check (public.fn_pode_ver_funil(organization_id, pipeline_id));
+drop policy if exists oferta_crm_leads_update on public.crm_leads;
+create policy oferta_crm_leads_update on public.crm_leads
+  as restrictive for update to authenticated
   using (public.fn_pode_ver_funil(organization_id, pipeline_id))
   with check (public.fn_pode_ver_funil(organization_id, pipeline_id));
+drop policy if exists oferta_crm_leads_delete on public.crm_leads;
+create policy oferta_crm_leads_delete on public.crm_leads
+  as restrictive for delete to authenticated
+  using (public.fn_pode_ver_funil(organization_id, pipeline_id));
 
 drop policy if exists oferta_conversations on public.conversations;
-create policy oferta_conversations on public.conversations
-  as restrictive for all to authenticated
+drop policy if exists oferta_conversations_select on public.conversations;
+create policy oferta_conversations_select on public.conversations
+  as restrictive for select to authenticated
+  using (public.fn_pode_ver_conversa_da_oferta(organization_id, channel_session_id));
+drop policy if exists oferta_conversations_insert on public.conversations;
+create policy oferta_conversations_insert on public.conversations
+  as restrictive for insert to authenticated
+  with check (public.fn_pode_ver_conversa_da_oferta(organization_id, channel_session_id));
+drop policy if exists oferta_conversations_update on public.conversations;
+create policy oferta_conversations_update on public.conversations
+  as restrictive for update to authenticated
   using (public.fn_pode_ver_conversa_da_oferta(organization_id, channel_session_id))
   with check (public.fn_pode_ver_conversa_da_oferta(organization_id, channel_session_id));
+drop policy if exists oferta_conversations_delete on public.conversations;
+create policy oferta_conversations_delete on public.conversations
+  as restrictive for delete to authenticated
+  using (public.fn_pode_ver_conversa_da_oferta(organization_id, channel_session_id));
+
+-- O atendente nem vê no seletor a oferta em que não está.
+drop policy if exists oferta_crm_pipelines on public.crm_pipelines;
+create policy oferta_crm_pipelines on public.crm_pipelines
+  as restrictive for select to authenticated
+  using (public.fn_pode_ver_funil(organization_id, id));
 
 -- O departamento (setor) ganha o kanban dele.
 alter table public.attendant_sectors

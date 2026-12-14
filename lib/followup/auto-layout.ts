@@ -54,6 +54,7 @@ const TYPE_ORDER: Record<NodeType, number> = {
   randomizer: 9,
   http_request: 9,
   field_ops: 9,
+  set_sector: 9,
   end: 9,
 };
 

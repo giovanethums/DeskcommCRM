@@ -25,6 +25,7 @@ import { EditLeadTagForm } from "./forms/EditLeadTagForm";
 import { RandomizerForm } from "./forms/RandomizerForm";
 import { HttpRequestForm } from "./forms/HttpRequestForm";
 import { FieldOpsForm } from "./forms/FieldOpsForm";
+import { SetSectorForm } from "./forms/SetSectorForm";
 import { RepeatForm } from "./forms/RepeatForm";
 import { SkillForm } from "./forms/SkillForm";
 import { WaitForm } from "./forms/WaitForm";
@@ -177,6 +178,9 @@ export function NodeConfigPanel({
             config={node.data.config as ConfigOf<"edit_lead_tag">}
             onChange={(config) => onChange({ config })}
           />
+        )}
+        {type === "set_sector" && (
+          <SetSectorForm config={node.data.config as ConfigOf<"set_sector">} onChange={(config) => onChange({ config })} />
         )}
         {type === "field_ops" && (
           <FieldOpsForm config={node.data.config as ConfigOf<"field_ops">} onChange={(config) => onChange({ config })} />

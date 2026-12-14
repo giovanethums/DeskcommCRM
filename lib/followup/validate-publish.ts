@@ -53,6 +53,8 @@ export const PUBLISH_ERROR_CODES = [
   'api_sem_endereco',
   // Operações de campos sem operação, ou operação sem o campo.
   'operacao_sem_campo',
+  // Departamento sem setor escolhido.
+  'setor_ausente',
   // Seguimento do #3056 — o modelo de mensagem do passo não existe nesta conta
   // (importado de outra, ou apagado): o motor lançaria a cada envio.
   'modelo_inexistente',
@@ -293,8 +295,8 @@ function cicloDoEncadeamento(
  * recusava em silêncio; a recusa aqui é o erro que a pessoa lê no editor.
  */
 export const NOS_DA_SUPERFICIE: Record<FollowupFlowSurface, readonly NodeType[]> = {
-  followup: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'field_ops', 'end'],
-  crm_automation: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'field_ops', 'end'],
+  followup: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'field_ops', 'set_sector', 'end'],
+  crm_automation: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'field_ops', 'set_sector', 'end'],
   atendimento: ['trigger', 'collect', 'skill', 'end'],
 };
 
@@ -449,6 +451,7 @@ export const CONTA_NO_TETO: Record<NodeType, boolean> = {
   randomizer: false, // só escolhe o caminho
   http_request: false, // chama outro sistema, não fala com o cliente
   field_ops: false, // altera campos do negócio
+  set_sector: false, // muda o departamento da conversa
   end: false, // desfecho
 };
 
@@ -942,6 +945,20 @@ function conferirTags(
   }
 }
 
+/** Departamento publicado precisa do setor escolhido. */
+function conferirSetor(
+  node: Extract<FlowNode, { type: 'set_sector' }>,
+  errors: PublishValidationError[]
+): void {
+  if (!node.config.sector_id) {
+    errors.push({
+      node_id: node.id,
+      code: 'setor_ausente',
+      message: `A caixa "${node.label}" não tem departamento escolhido.`,
+    });
+  }
+}
+
 /** Operações de campos publicadas: ao menos uma, e todas com o campo (e a origem, no copiar). */
 function conferirOperacoes(
   node: Extract<FlowNode, { type: 'field_ops' }>,
@@ -1332,6 +1349,7 @@ export function validateFlowForPublish(
     if (node.type === 'edit_lead_tag') conferirTags(node, errors);
     if (node.type === 'http_request') conferirEnderecoDaApi(node, errors);
     if (node.type === 'field_ops') conferirOperacoes(node, errors);
+    if (node.type === 'set_sector') conferirSetor(node, errors);
     if (node.type === 'action' && contexto.modelos !== undefined) {
       const { prontos, doCanal } = contexto.modelos;
       const cfg = node.config;

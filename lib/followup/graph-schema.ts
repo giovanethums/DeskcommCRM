@@ -41,6 +41,9 @@ export const NODE_TYPES = [
   // Operações de campos (fork do Giovane): define, soma, subtrai, copia ou limpa
   // campos do negócio, sem mensagem ao cliente.
   'field_ops',
+  // Departamento (fork do Giovane): manda a conversa para um setor (ex.: cobrança),
+  // que distribui entre os atendentes dele.
+  'set_sector',
   'end',
 ] as const;
 export type NodeType = (typeof NODE_TYPES)[number];
@@ -516,6 +519,12 @@ export const fieldOpsConfigSchema = z.strictObject({
     .max(10),
 });
 
+/** Nó `set_sector` — o setor (departamento) que recebe a conversa. Vazio = rascunho; o publicar recusa. */
+export const setSectorConfigSchema = z.strictObject({
+  sector_id: z.string().max(64),
+  sobrescrever_setor_manual: z.boolean().optional(),
+});
+
 /**
  * One rule of a `condition` node. In `branching: 'per_check'` it IS a branch,
  * so it carries the stable id an edge references and the label the handle shows
@@ -903,6 +912,17 @@ export const flowNodeSchema = z.discriminatedUnion('type', [
       y: z.number(),
     }),
     config: fieldOpsConfigSchema,
+  }),
+  // Departamento: manda a conversa para um setor.
+  z.strictObject({
+    id: z.string().min(1),
+    type: z.literal('set_sector'),
+    label: z.string().min(1).max(60),
+    position: z.strictObject({
+      x: z.number(),
+      y: z.number(),
+    }),
+    config: setSectorConfigSchema,
   }),
   // End node: terminal state
   z.strictObject({

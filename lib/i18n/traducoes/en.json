@@ -15496,5 +15496,21 @@
   "Definir valor": "Set value",
   "Somar": "Add",
   "Subtrair": "Subtract",
-  "Copiar de outro campo": "Copy from another field"
+  "Copiar de outro campo": "Copy from another field",
+  "Departamento": "Department",
+  "Escolha o departamento": "Choose the department",
+  "Trocar mesmo se uma pessoa já escolheu o departamento à mão": "Change even if someone already picked the department by hand",
+  "Crie os departamentos em Equipe › Setores (o recurso Setores precisa estar ligado).": "Create the departments in Team › Sectors (the Sectors feature must be on).",
+  "manda a conversa para o departamento": "sends the conversation to the department",
+  "sem departamento escolhido": "no department chosen",
+  "Quem trabalha nesta oferta": "Who works on this offer",
+  "Ninguém marcado: toda a equipe vê esta oferta. Com pessoas marcadas, só elas veem os negócios, as conversas dos números desta oferta e o próprio funil. Gerentes e admins veem todas.": "Nobody checked: the whole team sees this offer. With people checked, only they see the deals, the conversations of this offer's numbers and the pipeline itself. Managers and admins see them all.",
+  "Nenhum atendente na equipe ainda.": "No agents on the team yet.",
+  "Acesso à oferta salvo.": "Offer access saved.",
+  "Salvar acesso": "Save access",
+  "Kanban do departamento": "Department board",
+  "Sem kanban próprio": "No own board",
+  "O funil onde este departamento acompanha os negócios (ex.: Cobrança). Quem vê o quê continua valendo por oferta e por atendente.": "The pipeline where this department follows its deals (e.g., Collections). Who sees what still applies per offer and per agent.",
+  "Funil não encontrado nesta organização.": "Pipeline not found in this organization.",
+  "Ver e definir o acesso": "View and set access"
 }

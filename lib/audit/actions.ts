@@ -622,6 +622,8 @@ export const AUDIT_ACTIONS = [
   // cliente recebeu alguma coisa.
   "ai.case_closed_without_reply",
   "pipeline.agent_mapping_updated",
+  // Fork do Giovane (9719): quem trabalha na oferta (funil) mudou.
+  "pipeline.members_updated",
   "pipeline.stage_created",
   "pipeline.stage_updated",
   "pipeline.stage_archived",

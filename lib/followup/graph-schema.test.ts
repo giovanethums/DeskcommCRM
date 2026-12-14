@@ -46,6 +46,7 @@ describe('graph-schema', () => {
         'randomizer',
         'http_request',
         'field_ops',
+        'set_sector',
         'end',
       ]);
     });
