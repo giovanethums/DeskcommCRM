@@ -52,7 +52,19 @@ Hotelaria, Honorários, Comandas, Catálogo de serviços, Lista de espera, Reser
 
 ## Blocos do construtor — decisões (14/12/2026)
 
-Prontos: Randomizador, API, Operações de campos. JavaScript fica para depois (risco de segurança sem caixa de areia; os outros blocos cobrem quase tudo).
+Prontos: Randomizador, API, Operações de campos, Departamento, Distribuidor, Notificar equipe, Venda aprovada, Pixel (Meta), Conexão de fluxo, Menu, Carrossel e Botão PIX (14/12/2026). JavaScript fica para depois (risco de segurança sem caixa de areia; os outros blocos cobrem quase tudo).
+
+Como ficou cada um:
+- Distribuidor: divide os leads do dia por porcentagem entre os atendentes escolhidos; passa a conversa, a carteira e o negócio para quem recebeu (o mais atrasado na cota do dia recebe primeiro).
+- Notificar equipe: manda o resumo do negócio ao WhatsApp da equipe (Configurações › Avisos); o título do bloco é o motivo.
+- Venda aprovada: grava o valor e move o negócio para a etapa de ganho. A compra sai sozinha para Meta/Google quando conectados.
+- Pixel: envia um evento padrão da Meta (Lead, Início de compra etc.) uma vez por lead, só para quem veio de anúncio da Meta. TikTok e Kwai entram com o item 5.
+- Conexão de fluxo: encerra este fluxo e inscreve o contato em outro publicado.
+- Menu, Carrossel, Botão PIX: saem pela D-API. A resposta ao menu chega como o título da opção; para ramificar, ligar o Menu a um bloco Resposta (texto) com uma regra "igual a" por opção.
+- Intervalo inteligente: já existe no bloco Espera, modo inteligente (escolhe o momento dentro de uma faixa; resposta do lead corta).
+- Entrega de produto digital: bloco Mensagem com o link ou o arquivo do produto, mais Editar tag "produto entregue".
+
+Ligar (IA de voz) fica por último, depois de todo o resto pronto (decisão de 14/12/2026).
 
 | Bloco | Decisão | Onde vale |
 | --- | --- | --- |
