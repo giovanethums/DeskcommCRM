@@ -91,6 +91,12 @@ export function toFlowNode(n: RFNode): FlowNode {
       return { ...shared, type, config: n.data.config as ConfigOf<"pixel"> };
     case "flow_jump":
       return { ...shared, type, config: n.data.config as ConfigOf<"flow_jump"> };
+    case "menu":
+      return { ...shared, type, config: n.data.config as ConfigOf<"menu"> };
+    case "carousel":
+      return { ...shared, type, config: n.data.config as ConfigOf<"carousel"> };
+    case "pix_button":
+      return { ...shared, type, config: n.data.config as ConfigOf<"pix_button"> };
     case "field_ops":
       return { ...shared, type, config: n.data.config as ConfigOf<"field_ops"> };
     case "http_request":

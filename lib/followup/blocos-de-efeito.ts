@@ -26,6 +26,7 @@ import { getAction } from "@/lib/automation/actions";
 import "@/lib/automation/actions/assign-owner";
 import "@/lib/automation/actions/notify-team";
 import { renderTemplate } from "@/lib/automation/template";
+import { enviarInterativoPelaApi, type MensagemInterativa } from "@/lib/channels/numero-api/interativo";
 import { conferirVinculoDoDestino } from "@/lib/automation/vinculo-do-destino";
 import type { EventRow } from "@/lib/event-log/dispatcher";
 import { logger } from "@/lib/logger";
@@ -37,7 +38,10 @@ import type { FlowNode } from "./graph-schema";
 export const EVENTO_DISTRIBUIDO = "distribuido";
 export const EVENTO_PIXEL_DO_FLUXO = "followup.pixel";
 
-type NoDeEfeito = Extract<FlowNode, { type: "distribute" | "notify_team" | "sale_approved" | "pixel" }>;
+type NoDeEfeito = Extract<
+  FlowNode,
+  { type: "distribute" | "notify_team" | "sale_approved" | "pixel" | "menu" | "carousel" | "pix_button" }
+>;
 
 export interface ItemDoBloco {
   organization_id: string;
@@ -259,6 +263,70 @@ async function pixel(admin: SupabaseClient, item: ItemDoBloco & { node: Extract<
   if (error) throw new Error(error.message);
 }
 
+// ── Menu, Carrossel, Botão PIX ───────────────────────────────────────────────
+
+/** A mensagem interativa do bloco, com `{{variável}}` resolvida nos textos. Pura. */
+export function mensagemDoBloco(
+  node: Extract<FlowNode, { type: "menu" | "carousel" | "pix_button" }>,
+  contexto: Record<string, unknown>,
+): MensagemInterativa {
+  const r = (t: string) => renderTemplate(t, contexto);
+  switch (node.type) {
+    case "menu":
+      return {
+        tipo: "menu",
+        texto: r(node.config.texto),
+        botao: node.config.botao,
+        ...(node.config.titulo ? { titulo: r(node.config.titulo) } : {}),
+        opcoes: node.config.opcoes.map((o) => ({ id: o.id, titulo: o.titulo, ...(o.descricao ? { descricao: o.descricao } : {}) })),
+      };
+    case "carousel":
+      return {
+        tipo: "carrossel",
+        texto: r(node.config.texto),
+        cards: node.config.cards.map((c) => ({
+          midia_url: c.midia_url,
+          tipo_midia: c.tipo_midia,
+          texto: r(c.texto),
+          botoes: c.botoes.map((b) => ({ tipo: b.tipo, titulo: b.titulo, ...(b.url ? { url: r(b.url) } : {}) })),
+        })),
+      };
+    case "pix_button": {
+      const cents = node.config.valor ? valorEmCentavos(r(node.config.valor)) : null;
+      return {
+        tipo: "pix",
+        texto: r(node.config.texto),
+        chave: node.config.chave.trim(),
+        ...(cents ? { valor: cents / 100 } : {}),
+        ...(node.config.nome_botao ? { nome_botao: node.config.nome_botao } : {}),
+      };
+    }
+  }
+}
+
+async function enviarInterativo(admin: SupabaseClient, item: ItemDoBloco & { node: Extract<FlowNode, { type: "menu" | "carousel" | "pix_button" }> }) {
+  const contato = await contatoDoItem(admin, item);
+  // Contato bloqueado ou anonimizado não recebe nada do fluxo.
+  if (!contato || contato.is_blocked === true || contato.is_anonymized === true) return;
+
+  type Conversa = { id: string; channel_session_id: string | null };
+  let q = admin.from("conversations").select("id, channel_session_id").eq("organization_id", item.organization_id);
+  q = item.conversation_id ? q.eq("id", item.conversation_id) : q.eq("contact_id", item.contact_id).not("status", "in", "(closed,archived)");
+  const { data, error } = await q.order("last_message_at", { ascending: false, nullsFirst: false }).limit(1).maybeSingle();
+  if (error) throw new Error(error.message);
+  const conversa = (data as Conversa | null) ?? null;
+  if (!conversa?.channel_session_id) throw new Error("sem_conversa_com_numero");
+
+  const lead = await negocioDoItem(admin, item);
+  const r = await enviarInterativoPelaApi(admin, {
+    organizationId: item.organization_id,
+    channelSessionId: conversa.channel_session_id,
+    telefone: String(contato.phone_number ?? ""),
+    mensagem: mensagemDoBloco(item.node, { lead: lead ?? {}, contact: contato }),
+  });
+  if (!r.enviado) throw new Error(r.motivo);
+}
+
 // ── despacho ─────────────────────────────────────────────────────────────────
 
 export async function executarBlocoDeEfeito(admin: SupabaseClient, item: ItemDoBloco): Promise<void> {
@@ -272,6 +340,10 @@ export async function executarBlocoDeEfeito(admin: SupabaseClient, item: ItemDoB
       return aprovarVenda(admin, { ...item, node });
     case "pixel":
       return pixel(admin, { ...item, node });
+    case "menu":
+    case "carousel":
+    case "pix_button":
+      return enviarInterativo(admin, { ...item, node });
   }
 }
 

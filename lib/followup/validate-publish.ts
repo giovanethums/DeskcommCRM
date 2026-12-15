@@ -62,6 +62,8 @@ export const PUBLISH_ERROR_CODES = [
   'pixel_sem_evento',
   // Conexão de fluxo sem fluxo de destino (ou apontando para si mesmo).
   'fluxo_de_destino_ausente',
+  // Menu, Carrossel ou Botão PIX incompletos (texto, opções, cards, chave).
+  'interativo_incompleto',
   // Seguimento do #3056 — o modelo de mensagem do passo não existe nesta conta
   // (importado de outra, ou apagado): o motor lançaria a cada envio.
   'modelo_inexistente',
@@ -302,8 +304,8 @@ function cicloDoEncadeamento(
  * recusava em silêncio; a recusa aqui é o erro que a pessoa lê no editor.
  */
 export const NOS_DA_SUPERFICIE: Record<FollowupFlowSurface, readonly NodeType[]> = {
-  followup: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'field_ops', 'set_sector', 'distribute', 'notify_team', 'sale_approved', 'pixel', 'flow_jump', 'end'],
-  crm_automation: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'field_ops', 'set_sector', 'distribute', 'notify_team', 'sale_approved', 'pixel', 'flow_jump', 'end'],
+  followup: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'field_ops', 'set_sector', 'distribute', 'notify_team', 'sale_approved', 'pixel', 'flow_jump', 'menu', 'carousel', 'pix_button', 'end'],
+  crm_automation: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'field_ops', 'set_sector', 'distribute', 'notify_team', 'sale_approved', 'pixel', 'flow_jump', 'menu', 'carousel', 'pix_button', 'end'],
   atendimento: ['trigger', 'collect', 'skill', 'end'],
 };
 
@@ -314,7 +316,7 @@ export const NOS_DA_SUPERFICIE: Record<FollowupFlowSurface, readonly NodeType[]>
  * de atendimento — superfícies que não têm a marca "somente interno" e, num
  * fluxo interno, já teriam sido recusadas por `no_fora_da_superficie`.
  */
-const NOS_QUE_ENVIAM: readonly NodeType[] = ['action'];
+const NOS_QUE_ENVIAM: readonly NodeType[] = ['action', 'menu', 'carousel', 'pix_button'];
 
 /**
  * SOMENTE INTERNO (#1540): o fluxo marcou que não fala com o cliente, e tem nó
@@ -464,6 +466,9 @@ export const CONTA_NO_TETO: Record<NodeType, boolean> = {
   sale_approved: false, // marca a venda
   pixel: false, // avisa a plataforma de anúncio
   flow_jump: false, // troca de fluxo
+  menu: true, // mensagem interativa ao cliente
+  carousel: true, // mensagem interativa ao cliente
+  pix_button: true, // mensagem com o PIX ao cliente
   end: false, // desfecho
 };
 
@@ -979,6 +984,28 @@ function conferirBlocosDoFork(node: FlowNode, errors: PublishValidationError[]):
   if (node.type === 'pixel' && !(EVENTOS_DO_PIXEL as readonly string[]).includes(node.config.evento)) {
     errors.push({ node_id: node.id, code: 'pixel_sem_evento', message: `A caixa "${node.label}" não tem evento escolhido.` });
   }
+  const incompleto = (motivo: string) =>
+    errors.push({ node_id: node.id, code: 'interativo_incompleto', message: `A caixa "${node.label}": ${motivo}` });
+  if (node.type === 'menu') {
+    const c = node.config;
+    const titulos = c.opcoes.map((o) => o.titulo.trim().toLowerCase());
+    if (!c.texto.trim() || !c.botao.trim()) incompleto('falta o texto da mensagem ou o texto do botão.');
+    else if (c.opcoes.length === 0 || titulos.some((t) => !t)) incompleto('toda opção precisa de título.');
+    else if (new Set(titulos).size !== titulos.length) incompleto('duas opções com o mesmo título — a resposta não saberia qual foi.');
+  }
+  if (node.type === 'carousel') {
+    const c = node.config;
+    const qtd = c.cards[0]?.botoes.length ?? 0;
+    const tipos = (b: { tipo: string }[]) => b.map((x) => x.tipo).join(',');
+    if (!c.texto.trim()) incompleto('falta o texto acima dos cards.');
+    else if (c.cards.length < 2) incompleto('o carrossel precisa de 2 a 10 cards.');
+    else if (c.cards.some((k) => !k.midia_url.trim() || !k.texto.trim())) incompleto('todo card precisa de imagem ou vídeo e de texto.');
+    else if (c.cards.some((k) => k.botoes.length !== qtd || tipos(k.botoes) !== tipos(c.cards[0]!.botoes)))
+      incompleto('todos os cards precisam ter os mesmos botões (mesma quantidade e tipo).');
+    else if (c.cards.some((k) => k.botoes.some((b) => !b.titulo.trim() || (b.tipo === 'url' && !b.url?.trim()))))
+      incompleto('todo botão precisa de texto, e o de link precisa do endereço.');
+  }
+  if (node.type === 'pix_button' && !node.config.chave.trim()) incompleto('falta a chave PIX.');
   if (node.type === 'flow_jump' && !node.config.flow_pointer_id) {
     errors.push({ node_id: node.id, code: 'fluxo_de_destino_ausente', message: `A caixa "${node.label}" não tem o fluxo de destino escolhido.` });
   }

@@ -188,6 +188,8 @@ describe("#3876 F3 — cor da fila no card", () => {
         name: "Suporte",
         description: null,
         color: "#ab4aba",
+        // Fork do Giovane: o kanban do departamento vai junto (sem kanban = null).
+        pipeline_id: null,
       }),
     );
   });
@@ -206,6 +208,7 @@ describe("#3876 F3 — cor da fila no card", () => {
         name: "Comercial",
         description: null,
         color: null,
+        pipeline_id: null,
       }),
     );
   });

@@ -115,3 +115,76 @@ describe("publicar os blocos do fork", () => {
     expect(codigos(grafo({ id: "b", type: "flow_jump", label: "C", position: pos, config: { flow_pointer_id: "p" } }, false))).toEqual([]);
   });
 });
+
+// ── Menu, Carrossel, Botão PIX ───────────────────────────────────────────────
+import { planoInterativo } from "@/lib/channels/numero-api/interativo";
+import { mensagemDoBloco } from "./blocos-de-efeito";
+
+describe("blocos interativos", () => {
+  const menu = {
+    id: "b", type: "menu", label: "Menu", position: pos,
+    config: { texto: "Oi {{contact.name}}, qual plano?", botao: "Ver planos", opcoes: [{ id: "op1", titulo: "Mensal" }, { id: "op2", titulo: "Anual" }] },
+  } as const;
+  const carrossel = {
+    id: "b", type: "carousel", label: "Car", position: pos,
+    config: {
+      texto: "Escolha",
+      cards: [
+        { midia_url: "https://x/1.jpg", tipo_midia: "image", texto: "Kit 1", botoes: [{ tipo: "url", titulo: "Quero", url: "https://p/1" }] },
+        { midia_url: "https://x/2.jpg", tipo_midia: "image", texto: "Kit 2", botoes: [{ tipo: "url", titulo: "Quero", url: "https://p/2" }] },
+      ],
+    },
+  } as const;
+  const pix = { id: "b", type: "pix_button", label: "PIX", position: pos, config: { texto: "Pague aqui", chave: "a@b.com", valor: "47,90", nome_botao: "Copiar" } } as const;
+
+  it("schema aceita; mandam mensagem e seguem pela seta", () => {
+    for (const no of [menu, carrossel, pix]) {
+      expect(flowNodeSchema.safeParse(no).success).toBe(true);
+      expect(passo(no)).toMatchObject({ kind: "advance", next_node_id: "fim" });
+    }
+  });
+
+  it("menu vira lista com uma linha por opção e o texto com a variável resolvida", () => {
+    const m = mensagemDoBloco(menu as never, { contact: { name: "Ana" } });
+    expect(planoInterativo("s1", "5544999", m)).toEqual({
+      path: "/api/v1/interactive/send/list",
+      body: {
+        sessionId: "s1", to: "5544999", description: "Oi Ana, qual plano?", buttonText: "Ver planos",
+        sections: [{ title: "Ver planos", rows: [{ rowId: "op1", title: "Mensal" }, { rowId: "op2", title: "Anual" }] }],
+      },
+    });
+  });
+
+  it("carrossel leva mídia e botão de link por card; PIX leva chave e valor em reais", () => {
+    const c = planoInterativo("s1", "55", mensagemDoBloco(carrossel as never, {}));
+    expect(c.path).toBe("/api/v1/interactive/send/carousel");
+    expect((c.body.cards as unknown[])[1]).toEqual({ header: { type: "image", media: "https://x/2.jpg" }, body: "Kit 2", buttons: [{ type: "url", title: "Quero", url: "https://p/2" }] });
+    expect(planoInterativo("s1", "55", mensagemDoBloco(pix as never, {}))).toEqual({
+      path: "/api/v1/interactive/send/pix",
+      body: { sessionId: "s1", to: "55", content: "Pague aqui", pixKey: "a@b.com", pixAmount: 47.9, pixName: "Copiar" },
+    });
+  });
+
+  it("publicar recusa o incompleto e o fluxo somente interno não aceita (eles falam com o cliente)", () => {
+    const g = (no: unknown, interno: boolean): FlowGraph => ({
+      nodes: [
+        { id: "t", type: "trigger", label: "t", position: pos, config: {} },
+        no as FlowNode,
+        { id: "f", type: "end", label: "f", position: pos, config: { outcome: "exhausted" } },
+      ],
+      edges: [
+        { id: "e1", source: "t", target: "b", priority: 0, condition: { type: "always" } },
+        { id: "e2", source: "b", target: "f", priority: 0, condition: { type: "always" } },
+      ],
+      settings: { max_tentativas_pergunta: 3, somente_interno: interno },
+    });
+    const cod = (x: FlowGraph) => { const r = validateFlowForPublish(x); return r.ok ? [] : r.errors.map((e) => e.code); };
+    expect(cod(g(menu, false))).toEqual([]);
+    expect(cod(g(carrossel, false))).toEqual([]);
+    expect(cod(g(pix, false))).toEqual([]);
+    expect(cod(g(menu, true))).toContain("interno_com_envio");
+    expect(cod(g({ ...menu, config: { ...menu.config, opcoes: [{ id: "a", titulo: "X" }, { id: "b", titulo: "x" }] } }, false))).toContain("interativo_incompleto");
+    expect(cod(g({ ...carrossel, config: { ...carrossel.config, cards: [carrossel.config.cards[0]] } }, false))).toContain("interativo_incompleto");
+    expect(cod(g({ ...pix, config: { ...pix.config, chave: "" } }, false))).toContain("interativo_incompleto");
+  });
+});

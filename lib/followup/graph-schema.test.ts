@@ -52,6 +52,9 @@ describe('graph-schema', () => {
         'sale_approved',
         'pixel',
         'flow_jump',
+        'menu',
+        'carousel',
+        'pix_button',
         'end',
       ]);
     });

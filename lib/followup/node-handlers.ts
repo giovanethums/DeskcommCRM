@@ -1239,7 +1239,10 @@ export function processNode(input: {
     case "distribute":
     case "notify_team":
     case "sale_approved":
-    case "pixel": {
+    case "pixel":
+    case "menu":
+    case "carousel":
+    case "pix_button": {
       // Blocos de efeito (fork do Giovane): o efeito acontece no engine, depois do
       // evento do passo (a trava contra repetir). Aqui só a passagem.
       const edge = selectEdge(edges, node.id, { type: "always" });

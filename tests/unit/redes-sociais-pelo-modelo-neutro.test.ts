@@ -159,6 +159,8 @@ describe("CONTROLE: os canais que já existiam continuam declarados", () => {
       "telegram",
       // O chat no site (Spec 36) manda texto livre na conversa, sem telefone.
       "webchat",
+      // Fork do Giovane: número conectado pela API do fornecedor (sem QR no CRM).
+      "dapi",
     ]);
     for (const provider of PROVIDERS_DE_MENSAGEM) {
       const caps = capabilitiesOf(provider);

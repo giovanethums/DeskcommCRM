@@ -54,6 +54,11 @@ export const NODE_TYPES = [
   'pixel',
   // Conexão de fluxo (fork do Giovane): encerra este fluxo e inscreve o contato em outro.
   'flow_jump',
+  // Menu, Carrossel e Botão PIX (fork do Giovane, x1 de info): mensagens
+  // interativas pelo número da API. A resposta ao menu chega como o título da opção.
+  'menu',
+  'carousel',
+  'pix_button',
   'end',
 ] as const;
 export type NodeType = (typeof NODE_TYPES)[number];
@@ -570,6 +575,57 @@ export const pixelConfigSchema = z.strictObject({
   chave: z.string().uuid(),
 });
 
+/**
+ * Nó `menu` — lista interativa (limites do WhatsApp: até 10 opções, título da
+ * opção até 24 caracteres, texto do botão até 20). A resposta do lead chega como
+ * o título da opção: roteie com o bloco "Resposta (texto)" logo depois.
+ */
+export const menuConfigSchema = z.strictObject({
+  texto: z.string().max(1024),
+  botao: z.string().max(20),
+  titulo: z.string().max(60).optional(),
+  opcoes: z
+    .array(
+      z.strictObject({
+        id: z.string().min(1).max(40),
+        titulo: z.string().max(24),
+        descricao: z.string().max(72).optional(),
+      }),
+    )
+    .max(10),
+});
+
+/** Nó `carousel` — 2 a 10 cards, cada um com imagem ou vídeo, texto e até 2 botões (link ou resposta). */
+export const carouselConfigSchema = z.strictObject({
+  texto: z.string().max(1024),
+  cards: z
+    .array(
+      z.strictObject({
+        midia_url: z.string().max(2000),
+        tipo_midia: z.enum(['image', 'video']),
+        texto: z.string().max(160),
+        botoes: z
+          .array(
+            z.strictObject({
+              tipo: z.enum(['url', 'quick_reply']),
+              titulo: z.string().max(20),
+              url: z.string().max(2000).optional(),
+            }),
+          )
+          .max(2),
+      }),
+    )
+    .max(10),
+});
+
+/** Nó `pix_button` — mensagem com o botão de copiar a chave PIX. `valor` aceita número ou `{{variável}}`. */
+export const pixButtonConfigSchema = z.strictObject({
+  texto: z.string().max(1024),
+  chave: z.string().max(140),
+  valor: z.string().max(200).optional(),
+  nome_botao: z.string().max(20).optional(),
+});
+
 /** Nó `flow_jump` — Conexão de fluxo: encerra este e inscreve o contato no fluxo escolhido. */
 export const flowJumpConfigSchema = z.strictObject({
   flow_pointer_id: z.string().max(64),
@@ -1028,6 +1084,39 @@ export const flowNodeSchema = z.discriminatedUnion('type', [
       y: z.number(),
     }),
     config: flowJumpConfigSchema,
+  }),
+  // Menu (lista interativa).
+  z.strictObject({
+    id: z.string().min(1),
+    type: z.literal('menu'),
+    label: z.string().min(1).max(60),
+    position: z.strictObject({
+      x: z.number(),
+      y: z.number(),
+    }),
+    config: menuConfigSchema,
+  }),
+  // Carrossel.
+  z.strictObject({
+    id: z.string().min(1),
+    type: z.literal('carousel'),
+    label: z.string().min(1).max(60),
+    position: z.strictObject({
+      x: z.number(),
+      y: z.number(),
+    }),
+    config: carouselConfigSchema,
+  }),
+  // Botão PIX.
+  z.strictObject({
+    id: z.string().min(1),
+    type: z.literal('pix_button'),
+    label: z.string().min(1).max(60),
+    position: z.strictObject({
+      x: z.number(),
+      y: z.number(),
+    }),
+    config: pixButtonConfigSchema,
   }),
   // End node: terminal state
   z.strictObject({

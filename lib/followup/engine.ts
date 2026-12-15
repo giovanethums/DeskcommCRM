@@ -933,7 +933,13 @@ async function applyResult(
   if (
     result.kind === "advance" &&
     !isReplay &&
-    (node.type === "distribute" || node.type === "notify_team" || node.type === "sale_approved" || node.type === "pixel")
+    (node.type === "distribute" ||
+      node.type === "notify_team" ||
+      node.type === "sale_approved" ||
+      node.type === "pixel" ||
+      node.type === "menu" ||
+      node.type === "carousel" ||
+      node.type === "pix_button")
   ) {
     try {
       await db.executarBlocoDeEfeito?.({

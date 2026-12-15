@@ -469,6 +469,10 @@ describe('validateFlowForPublish', () => {
         'collect',
         'skill',
         'action',
+        // Fork do Giovane: os três blocos interativos mandam mensagem ao cliente.
+        'menu',
+        'carousel',
+        'pix_button',
       ]);
     });
   });

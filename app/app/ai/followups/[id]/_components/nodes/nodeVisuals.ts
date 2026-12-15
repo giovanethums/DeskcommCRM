@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-import { Bell, Play, Clock, GitBranch, Brain, ChatCircle, ArrowsClockwise, PaperPlaneTilt, Flag, Question, PuzzlePiece, Funnel, Tag, Shuffle, Plugs, ListChecks, UsersThree, Megaphone, CurrencyDollar, ChartLineUp, FlowArrow } from "@/lib/ui/icons";
+import { Bell, Play, Clock, GitBranch, Brain, ChatCircle, ArrowsClockwise, PaperPlaneTilt, Flag, Question, PuzzlePiece, Funnel, Tag, Shuffle, Plugs, ListChecks, UsersThree, Megaphone, CurrencyDollar, ChartLineUp, FlowArrow, List, ImageSquare, QrCode } from "@/lib/ui/icons";
 import type { FlowNode, NodeType } from "@/lib/followup/graph-schema";
 import { EVENTOS_DO_PIXEL_NA_TELA, RESULTADOS_DO_FIM } from "@/lib/followup/vocabulario";
 import { NOS_DA_SUPERFICIE } from "@/lib/followup/validate-publish";
@@ -241,6 +241,39 @@ export const NODE_VISUALS: Record<NodeType, NodeVisual> = {
     defaultLabel: "Ir para outro fluxo",
     defaultConfig: () => ({ flow_pointer_id: "" }),
   },
+  menu: {
+    type: "menu",
+    paletteLabel: "Menu",
+    icon: List,
+    chipClassName: "bg-success-bg text-success-fg",
+    borderClassName: "border-l-success",
+    defaultLabel: "Menu de opções",
+    defaultConfig: () => ({ texto: "", botao: "Ver opções", opcoes: [{ id: "op1", titulo: "" }, { id: "op2", titulo: "" }] }),
+  },
+  carousel: {
+    type: "carousel",
+    paletteLabel: "Carrossel",
+    icon: ImageSquare,
+    chipClassName: "bg-success-bg text-success-fg",
+    borderClassName: "border-l-success",
+    defaultLabel: "Carrossel de ofertas",
+    defaultConfig: () => ({
+      texto: "",
+      cards: [
+        { midia_url: "", tipo_midia: "image" as const, texto: "", botoes: [{ tipo: "url" as const, titulo: "Quero", url: "" }] },
+        { midia_url: "", tipo_midia: "image" as const, texto: "", botoes: [{ tipo: "url" as const, titulo: "Quero", url: "" }] },
+      ],
+    }),
+  },
+  pix_button: {
+    type: "pix_button",
+    paletteLabel: "Botão PIX",
+    icon: QrCode,
+    chipClassName: "bg-success-bg text-success-fg",
+    borderClassName: "border-l-success",
+    defaultLabel: "Mandar o PIX",
+    defaultConfig: () => ({ texto: "", chave: "", valor: "", nome_botao: "Copiar chave PIX" }),
+  },
   field_ops: {
     type: "field_ops",
     paletteLabel: "Operações de campos",
@@ -414,6 +447,19 @@ export function describeNodeConfig(
     case "flow_jump": {
       const c = config as ConfigOf<"flow_jump">;
       return c.flow_pointer_id ? t("encerra este e começa o fluxo escolhido") : t("sem fluxo de destino");
+    }
+    case "menu": {
+      const c = config as ConfigOf<"menu">;
+      const titulos = c.opcoes.map((o) => o.titulo).filter(Boolean);
+      return titulos.length ? titulos.join(" · ") : t("sem opções");
+    }
+    case "carousel": {
+      const c = config as ConfigOf<"carousel">;
+      return `${c.cards.length} ${c.cards.length === 1 ? t("card") : t("cards")}`;
+    }
+    case "pix_button": {
+      const c = config as ConfigOf<"pix_button">;
+      return c.chave ? `${t("chave")} ${c.chave}${c.valor ? ` · ${c.valor}` : ""}` : t("sem chave PIX");
     }
     case "field_ops": {
       const c = config as ConfigOf<"field_ops">;

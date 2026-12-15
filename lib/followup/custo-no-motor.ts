@@ -44,6 +44,9 @@ export const CUSTO_NO_MOTOR: Record<NodeType, number> = {
   sale_approved: 1,
   pixel: 1,
   flow_jump: 1,
+  menu: 1,
+  carousel: 1,
+  pix_button: 1,
   end: 1,
   // Dois ticks: arma e fecha.
   wait: 2,

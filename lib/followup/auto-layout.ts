@@ -60,6 +60,9 @@ const TYPE_ORDER: Record<NodeType, number> = {
   sale_approved: 9,
   pixel: 9,
   flow_jump: 9,
+  menu: 8,
+  carousel: 8,
+  pix_button: 8,
   end: 9,
 };
 

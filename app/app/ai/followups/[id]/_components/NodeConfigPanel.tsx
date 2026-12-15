@@ -27,6 +27,7 @@ import { HttpRequestForm } from "./forms/HttpRequestForm";
 import { FieldOpsForm } from "./forms/FieldOpsForm";
 import { SetSectorForm } from "./forms/SetSectorForm";
 import { DistributeForm, FlowJumpForm, NotifyTeamForm, PixelForm, SaleApprovedForm } from "./forms/BlocosDoForkForm";
+import { CarouselForm, MenuForm, PixButtonForm } from "./forms/InterativosForm";
 import { RepeatForm } from "./forms/RepeatForm";
 import { SkillForm } from "./forms/SkillForm";
 import { WaitForm } from "./forms/WaitForm";
@@ -197,6 +198,13 @@ export function NodeConfigPanel({
             onChange={(config) => onChange({ config })}
             {...(flowId !== undefined ? { fluxoAtualId: flowId } : {})}
           />
+        )}
+        {type === "menu" && <MenuForm config={node.data.config as ConfigOf<"menu">} onChange={(config) => onChange({ config })} />}
+        {type === "carousel" && (
+          <CarouselForm config={node.data.config as ConfigOf<"carousel">} onChange={(config) => onChange({ config })} />
+        )}
+        {type === "pix_button" && (
+          <PixButtonForm config={node.data.config as ConfigOf<"pix_button">} onChange={(config) => onChange({ config })} />
         )}
         {type === "field_ops" && (
           <FieldOpsForm config={node.data.config as ConfigOf<"field_ops">} onChange={(config) => onChange({ config })} />

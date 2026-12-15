@@ -151,6 +151,9 @@ const TIPO_DO_NO: Record<FlowNode["type"], string> = {
   sale_approved: "Venda aprovada",
   pixel: "Pixel",
   flow_jump: "Conexão de fluxo",
+  menu: "Menu",
+  carousel: "Carrossel",
+  pix_button: "Botão PIX",
   end: "Fim",
 };
 
@@ -243,6 +246,12 @@ export function resumoDoNo(node: FlowNode): NoDoDossie {
       return { ...base, resumo: `envia o evento ${node.config.evento || "(sem evento)"} à Meta — sem mensagem ao cliente` };
     case "flow_jump":
       return { ...base, resumo: "encerra este fluxo e começa outro" };
+    case "menu":
+      return { ...base, resumo: `manda um menu com ${node.config.opcoes.length} opção(ões): ${node.config.opcoes.map((o) => o.titulo).join(", ")}` };
+    case "carousel":
+      return { ...base, resumo: `manda um carrossel com ${node.config.cards.length} card(s)` };
+    case "pix_button":
+      return { ...base, resumo: "manda a mensagem com o botão de copiar o PIX" };
     case "field_ops":
       return { ...base, resumo: `altera ${node.config.operacoes.length} campo(s) do negócio — sem mensagem ao cliente` };
     case "http_request":

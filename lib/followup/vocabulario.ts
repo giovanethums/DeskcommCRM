@@ -1048,3 +1048,7 @@ export const EVENTOS_DO_PIXEL_NA_TELA: Record<"LeadSubmitted" | "QualifiedLead" 
   ViewContent: "Viu o conteúdo",
 };
 export const EVENTOS_DO_PIXEL = Object.keys(EVENTOS_DO_PIXEL_NA_TELA) as Array<keyof typeof EVENTOS_DO_PIXEL_NA_TELA>;
+
+/** Carrossel (fork do Giovane): o tipo de mídia do card e o tipo de botão, como a tela os mostra. */
+export const MIDIA_DO_CARD_NA_TELA: Record<"image" | "video", string> = { image: "Imagem", video: "Vídeo" };
+export const BOTAO_DO_CARD_NA_TELA: Record<"url" | "quick_reply", string> = { url: "Link", quick_reply: "Resposta rápida" };
