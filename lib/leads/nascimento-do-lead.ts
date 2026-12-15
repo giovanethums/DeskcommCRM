@@ -817,6 +817,24 @@ export async function garantirLeadDaConversa(
   }
   const lead = { id: novoId as string };
 
+  // Fork do Giovane — funil por criativo: o negócio guarda a mensagem que o
+  // criou (o texto pronto do anúncio identifica o criativo). Falha aqui não
+  // desfaz o card; só deixa o negócio sem criativo.
+  if (dados.messageId) {
+    const { error: erroCriativo } = await db.rpc("fn_lead_mensagem_de_entrada", {
+      p_org: organizationId,
+      p_lead: lead.id,
+      p_message: dados.messageId,
+    } as never);
+    if (erroCriativo) {
+      logger.warn("nascimento-do-lead: mensagem de entrada não gravada", {
+        organization_id: organizationId,
+        lead_id: lead.id,
+        error: erroCriativo.message.slice(0, 120),
+      });
+    }
+  }
+
   // 5 · o registro, pelo EMISSOR CANÔNICO — não por insert cru.
   //
   // `emitLeadActivity` existe porque há vários escritores da timeline e o tipo

@@ -15947,6 +15947,10 @@ export type Database = {
       };
     };
     Functions: {
+      fn_chave_da_mensagem_de_entrada: {
+        Args: { p_texto: string };
+        Returns: string;
+      };
       fn_criar_lead_com_anexos: {
         Args: { p_anexos: Json; p_linha: Json; p_org: string };
         Returns: Json;
@@ -15959,6 +15963,10 @@ export type Database = {
       fn_enqueue_historico_analise: {
         Args: { p_importacao: string; p_limite: number; p_org: string };
         Returns: number;
+      };
+      fn_funil_por_criativo: {
+        Args: { p_ate: string; p_desde: string; p_org: string; p_pipeline: string };
+        Returns: Json;
       };
       fn_historico_analise_candidatos: {
         Args: { p_importacao: string; p_org: string };
@@ -15974,6 +15982,10 @@ export type Database = {
       fn_historico_analise_motivo_para_pular: {
         Args: { p_contato: string; p_importacao: string; p_org: string };
         Returns: string;
+      };
+      fn_lead_mensagem_de_entrada: {
+        Args: { p_lead: string; p_message: string; p_org: string };
+        Returns: undefined;
       };
       fn_metricas_do_fluxo: {
         Args: {

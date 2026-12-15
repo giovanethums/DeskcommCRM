@@ -372,6 +372,7 @@
       "GET /api/v1/pipelines/[id]/forecast",
       "GET /api/v1/pipelines/[id]/membros",
       "GET /api/v1/pipelines/[id]/negocios",
+      "GET /api/v1/pipelines/[id]/por-criativo",
       "GET /api/v1/pipelines/[id]/stages",
       "GET /api/v1/pipelines/[id]/stages/win-rates",
       "GET /api/v1/pipelines/default",
@@ -1596,6 +1597,16 @@
           "nome": "bodySchema",
           "origem": "local",
           "hash": "5ad9070ac9aad5a9"
+        }
+      ],
+      "resposta": []
+    },
+    "/api/v1/pipelines/[id]/por-criativo": {
+      "corpo": [
+        {
+          "nome": "querySchema",
+          "origem": "local",
+          "hash": "85b577740fd01834"
         }
       ],
       "resposta": []

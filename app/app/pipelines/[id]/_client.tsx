@@ -28,6 +28,7 @@ import { KanbanBoard } from "@/components/kanban/KanbanBoard";
 import { CalendarioDoFunil } from "@/components/kanban/CalendarioDoFunil";
 import { ListaDoFunil } from "@/components/kanban/ListaDoFunil";
 import { FilterBar } from "@/components/kanban/FilterBar";
+import { FunilPorCriativo } from "./FunilPorCriativo";
 import { BulkActionBar } from "@/components/kanban/BulkActionBar";
 import { NewLeadDialog } from "@/components/kanban/NewLeadDialog";
 import { Button } from "@/components/ui/button";
@@ -226,6 +227,7 @@ export function PipelinePageClient({
   );
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [newOpen, setNewOpen] = useState(false);
+  const [porCriativo, setPorCriativo] = useState(false);
   /**
    * A densidade dos cards do quadro (issue #3461, item 2). Preferência de quem
    * olha, gravada no navegador — ver `useDensidadeDoQuadro` para por que não é
@@ -411,6 +413,12 @@ export function PipelinePageClient({
               {t("Todos os funis")}
             </Link>
           )}
+          {/* Fork do Giovane: o funil separado por criativo (mensagem de entrada). Gerente para cima. */}
+          {ROLE_RANK[role] >= ROLE_RANK.manager && (
+            <Button variant="outline" size="sm" data-testid="funil-por-criativo-abrir" onClick={() => setPorCriativo(true)}>
+              {t("Por criativo")}
+            </Button>
+          )}
           {/* A DENSIDADE DOS CARDS (issue #3461, item 2) mora AO LADO das abas
               da visão, e só no Quadro: é a mesma família de escolha ("como eu
               olho este funil"), mas ela não muda o que se vê — muda quanto cabe.
@@ -522,6 +530,7 @@ export function PipelinePageClient({
           </Link>
         </p>
       )}
+      {porCriativo && <FunilPorCriativo pipelineId={pipelineId} open={porCriativo} onOpenChange={setPorCriativo} />}
       {etapasIniciais.length > 0 && (
         <NewLeadDialog
           open={newOpen}
