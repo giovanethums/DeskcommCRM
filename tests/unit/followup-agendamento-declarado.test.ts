@@ -58,6 +58,10 @@ const DIR = join(process.cwd(), "lib", "followup");
  * `agenda` = 'nenhum' → menciona a coluna sem agendar (leitura, tradução).
  */
 const ESCRITORES: Record<string, { agenda: "agora" | "futuro" | "nenhum"; nota: string }> = {
+  "simulador.ts": {
+    agenda: "nenhum",
+    nota: "fork do Giovane: o simulador de fluxo só LÊ o `next_eval_at` do resultado do `processNode` para andar o relógio da simulação; não grava nada no banco.",
+  },
   "enroll.ts": {
     agenda: "agora",
     nota: "o enrollment nasce vencido — o insert omite next_eval_at e o default now() do banco decide (0147).",

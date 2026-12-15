@@ -54,6 +54,7 @@ import { EdgeConfigPanel } from "./EdgeConfigPanel";
 import { EtapasDoFluxoProvider, useEtapasDoFluxo } from "./EtapasDoFluxo";
 import { NodePalette } from "./NodePalette";
 import { PublishBar } from "./PublishBar";
+import { SimuladorDoFluxo } from "./SimuladorDoFluxo";
 import { PainelDoCanvas } from "@/components/visual/PainelDoCanvas";
 import { LinhaConexaoCanvas } from "@/components/visual/LinhaConexaoCanvas";
 import { useAreaDoDesenho } from "@/components/visual/useAreaDoDesenho";
@@ -156,6 +157,7 @@ function FlowCanvasInner({ flowId, initialData, sessaoIA }: Props) {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [simulando, setSimulando] = useState(false);
   const { editor, area: canvasRef } = useAreaDoDesenho(selectedNodeId, ENQUADRAMENTO);
 
   const liveGraph = useMemo(() => {
@@ -395,6 +397,7 @@ function FlowCanvasInner({ flowId, initialData, sessaoIA }: Props) {
               onPublishErrors={markNodeErrors}
               onPublishSuccess={clearNodeErrors}
               onAutoFit={onAutoFit}
+              onSimular={() => setSimulando(true)}
               canAutoFit={nodes.length > 0}
               estiloConexao={estiloConexao}
               onAlternarEstiloConexao={alternarEstiloConexoes}
@@ -402,6 +405,7 @@ function FlowCanvasInner({ flowId, initialData, sessaoIA }: Props) {
           </div>
         </div>
       )}
+      {simulando && <SimuladorDoFluxo graph={liveGraph} open={simulando} onOpenChange={setSimulando} />}
       {/* Abaixo de `lg` a paleta fixa de 224px não cabe do lado do canvas —
           vira um drawer, disparado por este botão flutuante. */}
       <Sheet open={paletteOpen} onOpenChange={setPaletteOpen}>

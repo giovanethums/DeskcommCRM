@@ -39,7 +39,7 @@ import {
   useUpdateSendWhenAssigned,
   type FollowupFlowDetailRow,
 } from "@/hooks/followup/useFollowupFlow";
-import { Trash, TreeStructure } from "@/lib/ui/icons";
+import { Play, Trash, TreeStructure } from "@/lib/ui/icons";
 import { FlowStatusBadge } from "../../_components/FlowStatusBadge";
 import { DeleteFollowupFlowButton } from "../../_components/DeleteFollowupFlowButton";
 import { NomeCanvas } from "@/components/visual/NomeCanvas";
@@ -60,6 +60,8 @@ interface Props {
   onPublishErrors: (errorsByNode: Record<string, string[]>) => void;
   onPublishSuccess: () => void;
   onAutoFit?: () => void;
+  /** Abre o simulador de fluxo (fork do Giovane). */
+  onSimular?: () => void;
   canAutoFit?: boolean;
   estiloConexao?: EstiloConexao;
   onAlternarEstiloConexao?: () => void;
@@ -98,6 +100,7 @@ export function PublishBar({
   onPublishErrors,
   onPublishSuccess,
   onAutoFit,
+  onSimular,
   canAutoFit = false,
   estiloConexao = "angular",
   onAlternarEstiloConexao,
@@ -258,6 +261,20 @@ export function PublishBar({
           >
             {t("Rollback")}
           </Button>
+          {onSimular && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="bg-surface shadow-xs"
+              disabled={!canAutoFit}
+              onClick={onSimular}
+              data-testid="simular-fluxo"
+            >
+              <Play size={14} aria-hidden className="mr-1" />
+              {t("Simular")}
+            </Button>
+          )}
           {onAutoFit && (
             <Button
               type="button"
