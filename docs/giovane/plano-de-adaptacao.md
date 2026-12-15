@@ -40,7 +40,7 @@ Hotelaria, Honorários, Comandas, Catálogo de serviços, Lista de espera, Reser
 | 4 | Métricas por bloco (entraram, parados, avançaram) com filtro por criativo; randomizador medido até o pagamento | **Feito (14/12/2026)**: botão "Métricas" no construtor; `fn_metricas_do_fluxo` (migration 9722). Pagou = negócio ganho; no nutra isso passa a valer quando a Dashfull marcar o pagamento (item 6). Criativo = anúncio de origem do contato (Meta CTWA ou utm_ad/utm_content); TikTok/Kwai entram com o item 5 |
 | 5 | Rastreio automático do criativo no lead (ctwa_clid, ID/link do anúncio, mídia) + conversão para Meta, TikTok, Kwai, Google | Meta e Google existem; faltam TikTok, Kwai e o recorte por criativo |
 | 6 | Integração Dashfull (pedido, pagamento, status, presell) por API e webhooks | Não existe |
-| 7 | Tradutor de fluxo (cópia por idioma e moeda, mídia incluída) | Não existe |
+| 7 | Tradutor de fluxo (cópia por idioma e moeda, mídia incluída) | **Feito (15/12/2026)**: botão "Traduzir" no construtor cria cópia em rascunho (`lib/followup/tradutor.ts`, rota `traduzir`). IA do agente padrão traduz o que o cliente lê; preço por tabela (não câmbio); variável/link conferidos. Mídia (áudio, vídeo, imagem) não é traduzida: aparece na lista de pendências para trocar |
 | 8 | Gerenciador de anúncios Meta e TikTok dentro do CRM | Não existe |
 | 9 | MCP de controle da operação: proxy, aquecimento de chip, conexões D-API | Base MCP existe; ferramentas novas. Ver "Comando único do número" abaixo |
 

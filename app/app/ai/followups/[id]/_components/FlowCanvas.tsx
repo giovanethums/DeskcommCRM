@@ -56,6 +56,7 @@ import { NodePalette } from "./NodePalette";
 import { PublishBar } from "./PublishBar";
 import { SimuladorDoFluxo } from "./SimuladorDoFluxo";
 import { MetricasDoFluxo } from "./MetricasDoFluxo";
+import { TradutorDoFluxo } from "./TradutorDoFluxo";
 import { PainelDoCanvas } from "@/components/visual/PainelDoCanvas";
 import { LinhaConexaoCanvas } from "@/components/visual/LinhaConexaoCanvas";
 import { useAreaDoDesenho } from "@/components/visual/useAreaDoDesenho";
@@ -160,6 +161,7 @@ function FlowCanvasInner({ flowId, initialData, sessaoIA }: Props) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [simulando, setSimulando] = useState(false);
   const [vendoMetricas, setVendoMetricas] = useState(false);
+  const [traduzindo, setTraduzindo] = useState(false);
   const { editor, area: canvasRef } = useAreaDoDesenho(selectedNodeId, ENQUADRAMENTO);
 
   const liveGraph = useMemo(() => {
@@ -401,6 +403,7 @@ function FlowCanvasInner({ flowId, initialData, sessaoIA }: Props) {
               onAutoFit={onAutoFit}
               onSimular={() => setSimulando(true)}
               onMetricas={() => setVendoMetricas(true)}
+              onTraduzir={() => setTraduzindo(true)}
               canAutoFit={nodes.length > 0}
               estiloConexao={estiloConexao}
               onAlternarEstiloConexao={alternarEstiloConexoes}
@@ -409,6 +412,7 @@ function FlowCanvasInner({ flowId, initialData, sessaoIA }: Props) {
         </div>
       )}
       {simulando && <SimuladorDoFluxo graph={liveGraph} open={simulando} onOpenChange={setSimulando} />}
+      {traduzindo && <TradutorDoFluxo flowId={flowId} open={traduzindo} onOpenChange={setTraduzindo} />}
       {vendoMetricas && <MetricasDoFluxo flowId={flowId} graph={liveGraph} open={vendoMetricas} onOpenChange={setVendoMetricas} />}
       {/* Abaixo de `lg` a paleta fixa de 224px não cabe do lado do canvas —
           vira um drawer, disparado por este botão flutuante. */}

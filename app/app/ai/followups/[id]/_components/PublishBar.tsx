@@ -39,7 +39,7 @@ import {
   useUpdateSendWhenAssigned,
   type FollowupFlowDetailRow,
 } from "@/hooks/followup/useFollowupFlow";
-import { ChartBar, Play, Trash, TreeStructure } from "@/lib/ui/icons";
+import { ChartBar, Globe, Play, Trash, TreeStructure } from "@/lib/ui/icons";
 import { FlowStatusBadge } from "../../_components/FlowStatusBadge";
 import { DeleteFollowupFlowButton } from "../../_components/DeleteFollowupFlowButton";
 import { NomeCanvas } from "@/components/visual/NomeCanvas";
@@ -64,6 +64,8 @@ interface Props {
   onSimular?: () => void;
   /** Abre as métricas por bloco (fork do Giovane). */
   onMetricas?: () => void;
+  /** Abre o tradutor de fluxo (fork do Giovane). */
+  onTraduzir?: () => void;
   canAutoFit?: boolean;
   estiloConexao?: EstiloConexao;
   onAlternarEstiloConexao?: () => void;
@@ -104,6 +106,7 @@ export function PublishBar({
   onAutoFit,
   onSimular,
   onMetricas,
+  onTraduzir,
   canAutoFit = false,
   estiloConexao = "angular",
   onAlternarEstiloConexao,
@@ -264,6 +267,12 @@ export function PublishBar({
           >
             {t("Rollback")}
           </Button>
+          {onTraduzir && (
+            <Button type="button" variant="outline" size="sm" className="bg-surface shadow-xs" disabled={!canAutoFit || dirty} title={dirty ? t("Salve o rascunho antes de traduzir") : undefined} onClick={onTraduzir} data-testid="traduzir-fluxo">
+              <Globe size={14} aria-hidden className="mr-1" />
+              {t("Traduzir")}
+            </Button>
+          )}
           {onMetricas && (
             <Button type="button" variant="outline" size="sm" className="bg-surface shadow-xs" onClick={onMetricas} data-testid="metricas-fluxo">
               <ChartBar size={14} aria-hidden className="mr-1" />

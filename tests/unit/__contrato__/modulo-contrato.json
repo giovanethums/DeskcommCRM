@@ -154,6 +154,7 @@
       "POST /api/v1/ai/followup-flows",
       "POST /api/v1/ai/followup-flows/[id]/disable",
       "POST /api/v1/ai/followup-flows/[id]/duplicate",
+      "POST /api/v1/ai/followup-flows/[id]/traduzir",
       "POST /api/v1/ai/followup-flows/from-model",
       "POST /api/v1/ai/followup-flows/import",
       "POST /api/v1/ai/followup-flows/midia",
@@ -790,6 +791,21 @@
           "nome": "querySchema",
           "origem": "local",
           "hash": "5dbc92e73a4cf5b2"
+        }
+      ],
+      "resposta": []
+    },
+    "/api/v1/ai/followup-flows/[id]/traduzir": {
+      "corpo": [
+        {
+          "nome": "bodySchema",
+          "origem": "local",
+          "hash": "976258ab9747e6dc"
+        },
+        {
+          "nome": "flowGraphSchema",
+          "origem": "@/lib/followup/graph-schema",
+          "hash": "5f753c169544ad2d"
         }
       ],
       "resposta": []

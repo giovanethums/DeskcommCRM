@@ -42,7 +42,7 @@ export interface DadosDoPasso {
  * acabou de confirmar, e uma sugestão que funcionasse com outro modelo esconderia
  * justamente o defeito que ela precisa descobrir agora.
  */
-async function cerebroDoFuncionario(
+export async function cerebroDoFuncionario(
   admin: ReturnType<typeof createAdminClient>,
   orgId: string,
 ): Promise<{ provider: string; model: string; apiKey: string } | { erro: string }> {
