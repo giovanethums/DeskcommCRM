@@ -39,7 +39,7 @@ import {
   useUpdateSendWhenAssigned,
   type FollowupFlowDetailRow,
 } from "@/hooks/followup/useFollowupFlow";
-import { Play, Trash, TreeStructure } from "@/lib/ui/icons";
+import { ChartBar, Play, Trash, TreeStructure } from "@/lib/ui/icons";
 import { FlowStatusBadge } from "../../_components/FlowStatusBadge";
 import { DeleteFollowupFlowButton } from "../../_components/DeleteFollowupFlowButton";
 import { NomeCanvas } from "@/components/visual/NomeCanvas";
@@ -62,6 +62,8 @@ interface Props {
   onAutoFit?: () => void;
   /** Abre o simulador de fluxo (fork do Giovane). */
   onSimular?: () => void;
+  /** Abre as métricas por bloco (fork do Giovane). */
+  onMetricas?: () => void;
   canAutoFit?: boolean;
   estiloConexao?: EstiloConexao;
   onAlternarEstiloConexao?: () => void;
@@ -101,6 +103,7 @@ export function PublishBar({
   onPublishSuccess,
   onAutoFit,
   onSimular,
+  onMetricas,
   canAutoFit = false,
   estiloConexao = "angular",
   onAlternarEstiloConexao,
@@ -261,6 +264,12 @@ export function PublishBar({
           >
             {t("Rollback")}
           </Button>
+          {onMetricas && (
+            <Button type="button" variant="outline" size="sm" className="bg-surface shadow-xs" onClick={onMetricas} data-testid="metricas-fluxo">
+              <ChartBar size={14} aria-hidden className="mr-1" />
+              {t("Métricas")}
+            </Button>
+          )}
           {onSimular && (
             <Button
               type="button"

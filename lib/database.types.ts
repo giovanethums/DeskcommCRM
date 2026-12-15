@@ -15975,6 +15975,16 @@ export type Database = {
         Args: { p_contato: string; p_importacao: string; p_org: string };
         Returns: string;
       };
+      fn_metricas_do_fluxo: {
+        Args: {
+          p_ate: string;
+          p_criativo?: string | null;
+          p_desde: string;
+          p_org: string;
+          p_pointer: string;
+        };
+        Returns: Json;
+      };
       fn_microsoft_appointment_apply: {
         Args: {
           p_cancel: boolean;

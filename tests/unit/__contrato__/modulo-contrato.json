@@ -102,6 +102,7 @@
       "GET /api/v1/ai/followup-flows",
       "GET /api/v1/ai/followup-flows/[id]",
       "GET /api/v1/ai/followup-flows/[id]/export",
+      "GET /api/v1/ai/followup-flows/[id]/metricas",
       "GET /api/v1/ai/followup-flows/midia",
       "GET /api/v1/ai/followup-flows/modelos-aprovados",
       "GET /api/v1/ai/followups/enrollments",
@@ -368,6 +369,7 @@
       "GET /api/v1/pipelines",
       "GET /api/v1/pipelines/[id]/agent-mapping",
       "GET /api/v1/pipelines/[id]/forecast",
+      "GET /api/v1/pipelines/[id]/membros",
       "GET /api/v1/pipelines/[id]/negocios",
       "GET /api/v1/pipelines/[id]/stages",
       "GET /api/v1/pipelines/[id]/stages/win-rates",
@@ -379,7 +381,8 @@
       "POST /api/v1/pipelines/[id]/negocios",
       "POST /api/v1/pipelines/[id]/stages",
       "POST /api/v1/pipelines/importar",
-      "PUT /api/v1/pipelines/[id]/agent-mapping"
+      "PUT /api/v1/pipelines/[id]/agent-mapping",
+      "PUT /api/v1/pipelines/[id]/membros"
     ],
     "negocios": [
       "DELETE /api/v1/leads/[id]/attachments",
@@ -777,6 +780,16 @@
           "nome": "triggerConfigSchema",
           "origem": "@/lib/followup/api-schemas",
           "hash": "628c82021c4e9969"
+        }
+      ],
+      "resposta": []
+    },
+    "/api/v1/ai/followup-flows/[id]/metricas": {
+      "corpo": [
+        {
+          "nome": "querySchema",
+          "origem": "local",
+          "hash": "5dbc92e73a4cf5b2"
         }
       ],
       "resposta": []

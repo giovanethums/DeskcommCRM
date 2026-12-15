@@ -338,7 +338,8 @@ describe("só o canal que marca por id paga a leitura do histórico (#5015)", ()
     const marcam = Object.entries(CHANNEL_CAPABILITIES)
       .filter(([, c]) => c.marcaLidasPorMensagem)
       .map(([p]) => p);
-    expect(marcam).toEqual(["waha"]);
+    // Fork do Giovane: o número pela API do fornecedor também marca por id (`/chats/read`).
+    expect(marcam).toEqual(["waha", "dapi"]);
     expect(canalMarcaLidasPorMensagem("waha")).toBe(true);
     expect(canalMarcaLidasPorMensagem("telegram")).toBe(false);
     expect(canalMarcaLidasPorMensagem("provider-que-nao-existe")).toBe(false);
