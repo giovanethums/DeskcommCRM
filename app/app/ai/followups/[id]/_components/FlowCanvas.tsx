@@ -77,6 +77,7 @@ import { RandomizerNode } from "./nodes/RandomizerNode";
 import { HttpRequestNode } from "./nodes/HttpRequestNode";
 import { FieldOpsNode } from "./nodes/FieldOpsNode";
 import { SetSectorNode } from "./nodes/SetSectorNode";
+import { DistributeNode, FlowJumpNode, NotifyTeamNode, PixelNode, SaleApprovedNode } from "./nodes/BlocosDoForkNode";
 import { SkillNode } from "./nodes/SkillNode";
 
 const EMPTY_GRAPH: FlowGraph = { nodes: [], edges: [] };
@@ -106,6 +107,11 @@ const nodeTypes: NodeTypes = {
   http_request: HttpRequestNode,
   field_ops: FieldOpsNode,
   set_sector: SetSectorNode,
+  distribute: DistributeNode,
+  notify_team: NotifyTeamNode,
+  sale_approved: SaleApprovedNode,
+  pixel: PixelNode,
+  flow_jump: FlowJumpNode,
   end: EndNode,
   collect: CollectNode,
   skill: SkillNode,

@@ -1236,6 +1236,23 @@ export function processNode(input: {
       return { kind: "advance", next_node_id: edge.target, next_eval_at: clock() };
     }
 
+    case "distribute":
+    case "notify_team":
+    case "sale_approved":
+    case "pixel": {
+      // Blocos de efeito (fork do Giovane): o efeito acontece no engine, depois do
+      // evento do passo (a trava contra repetir). Aqui só a passagem.
+      const edge = selectEdge(edges, node.id, { type: "always" });
+      if (!edge) return { kind: "fail", error: `${node.type} node "${node.id}" has no outbound edge` };
+      return { kind: "advance", next_node_id: edge.target, next_eval_at: clock() };
+    }
+
+    case "flow_jump": {
+      // Conexão de fluxo: este fluxo termina aqui; a inscrição no outro fluxo
+      // acontece no engine DEPOIS de gravar o fim (o contato só tem uma inscrição viva).
+      return { kind: "complete", outcome: null, cancel_reason: "flow_jump" };
+    }
+
     case "field_ops": {
       // A gravação acontece no engine, depois do evento do passo (a trava contra repetir).
       const edge = selectEdge(edges, node.id, { type: "always" });

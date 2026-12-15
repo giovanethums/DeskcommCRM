@@ -1,8 +1,8 @@
 import type { ComponentType } from "react";
 
-import { Bell, Play, Clock, GitBranch, Brain, ChatCircle, ArrowsClockwise, PaperPlaneTilt, Flag, Question, PuzzlePiece, Funnel, Tag, Shuffle, Plugs, ListChecks } from "@/lib/ui/icons";
+import { Bell, Play, Clock, GitBranch, Brain, ChatCircle, ArrowsClockwise, PaperPlaneTilt, Flag, Question, PuzzlePiece, Funnel, Tag, Shuffle, Plugs, ListChecks, UsersThree, Megaphone, CurrencyDollar, ChartLineUp, FlowArrow } from "@/lib/ui/icons";
 import type { FlowNode, NodeType } from "@/lib/followup/graph-schema";
-import { RESULTADOS_DO_FIM } from "@/lib/followup/vocabulario";
+import { EVENTOS_DO_PIXEL_NA_TELA, RESULTADOS_DO_FIM } from "@/lib/followup/vocabulario";
 import { NOS_DA_SUPERFICIE } from "@/lib/followup/validate-publish";
 
 /**
@@ -196,6 +196,51 @@ export const NODE_VISUALS: Record<NodeType, NodeVisual> = {
     defaultLabel: "Mandar para o departamento",
     defaultConfig: () => ({ sector_id: "" }),
   },
+  distribute: {
+    type: "distribute",
+    paletteLabel: "Distribuidor",
+    icon: UsersThree,
+    chipClassName: "bg-accent-soft text-accent",
+    borderClassName: "border-l-accent-500",
+    defaultLabel: "Distribuir entre atendentes",
+    defaultConfig: () => ({ atendentes: [] }),
+  },
+  notify_team: {
+    type: "notify_team",
+    paletteLabel: "Notificar equipe",
+    icon: Megaphone,
+    chipClassName: "bg-warning-bg text-warning-fg",
+    borderClassName: "border-l-warning",
+    defaultLabel: "Avisar a equipe",
+    defaultConfig: () => ({}),
+  },
+  sale_approved: {
+    type: "sale_approved",
+    paletteLabel: "Venda aprovada",
+    icon: CurrencyDollar,
+    chipClassName: "bg-success-bg text-success-fg",
+    borderClassName: "border-l-success",
+    defaultLabel: "Venda aprovada",
+    defaultConfig: () => ({ valor: "" }),
+  },
+  pixel: {
+    type: "pixel",
+    paletteLabel: "Pixel (Meta)",
+    icon: ChartLineUp,
+    chipClassName: "bg-info-bg text-info-fg",
+    borderClassName: "border-l-info",
+    defaultLabel: "Enviar evento à Meta",
+    defaultConfig: () => ({ evento: "", chave: crypto.randomUUID() }),
+  },
+  flow_jump: {
+    type: "flow_jump",
+    paletteLabel: "Conexão de fluxo",
+    icon: FlowArrow,
+    chipClassName: "bg-accent-soft text-accent",
+    borderClassName: "border-l-accent-500",
+    defaultLabel: "Ir para outro fluxo",
+    defaultConfig: () => ({ flow_pointer_id: "" }),
+  },
   field_ops: {
     type: "field_ops",
     paletteLabel: "Operações de campos",
@@ -347,6 +392,28 @@ export function describeNodeConfig(
     case "set_sector": {
       const c = config as ConfigOf<"set_sector">;
       return c.sector_id ? t("manda a conversa para o departamento") : t("sem departamento escolhido");
+    }
+    case "distribute": {
+      const c = config as ConfigOf<"distribute">;
+      const validos = c.atendentes.filter((a) => a.user_id);
+      if (!validos.length) return t("sem atendente");
+      const total = validos.reduce((a, x) => a + x.peso, 0) || 1;
+      return `${validos.length} ${validos.length === 1 ? t("atendente") : t("atendentes")} · ${validos.map((x) => `${Math.round((x.peso / total) * 100)}%`).join(" · ")}`;
+    }
+    case "notify_team":
+      return t("manda o resumo do negócio ao número da equipe");
+    case "sale_approved": {
+      const c = config as ConfigOf<"sale_approved">;
+      return c.valor ? `${t("ganho")} · ${c.valor}` : t("marca o negócio como ganho");
+    }
+    case "pixel": {
+      const c = config as ConfigOf<"pixel">;
+      const ev = c.evento as keyof typeof EVENTOS_DO_PIXEL_NA_TELA;
+      return EVENTOS_DO_PIXEL_NA_TELA[ev] ? t(EVENTOS_DO_PIXEL_NA_TELA[ev]) : t("sem evento escolhido");
+    }
+    case "flow_jump": {
+      const c = config as ConfigOf<"flow_jump">;
+      return c.flow_pointer_id ? t("encerra este e começa o fluxo escolhido") : t("sem fluxo de destino");
     }
     case "field_ops": {
       const c = config as ConfigOf<"field_ops">;

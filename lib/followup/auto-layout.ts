@@ -55,6 +55,11 @@ const TYPE_ORDER: Record<NodeType, number> = {
   http_request: 9,
   field_ops: 9,
   set_sector: 9,
+  distribute: 9,
+  notify_team: 9,
+  sale_approved: 9,
+  pixel: 9,
+  flow_jump: 9,
   end: 9,
 };
 

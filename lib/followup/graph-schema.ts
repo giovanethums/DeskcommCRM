@@ -44,6 +44,16 @@ export const NODE_TYPES = [
   // Departamento (fork do Giovane): manda a conversa para um setor (ex.: cobrança),
   // que distribui entre os atendentes dele.
   'set_sector',
+  // Distribuidor (fork do Giovane): divide os leads do dia entre atendentes por porcentagem.
+  'distribute',
+  // Notificar equipe (fork do Giovane): manda o resumo do negócio ao número da equipe.
+  'notify_team',
+  // Venda aprovada (fork do Giovane, x1 de info): grava o valor e marca o negócio como ganho.
+  'sale_approved',
+  // Pixel (fork do Giovane, x1 de info): envia um evento padrão à Meta.
+  'pixel',
+  // Conexão de fluxo (fork do Giovane): encerra este fluxo e inscreve o contato em outro.
+  'flow_jump',
   'end',
 ] as const;
 export type NodeType = (typeof NODE_TYPES)[number];
@@ -526,6 +536,46 @@ export const setSectorConfigSchema = z.strictObject({
 });
 
 /**
+ * Nó `distribute` — o Distribuidor. Cada atendente recebe a parte do dia na
+ * proporção do peso (porcentagem). Lista vazia = rascunho; o publicar recusa.
+ */
+export const distributeConfigSchema = z.strictObject({
+  atendentes: z
+    .array(
+      z.strictObject({
+        user_id: z.string().max(64),
+        peso: z.number().int().min(1).max(100),
+      }),
+    )
+    .max(20),
+});
+
+/** Nó `notify_team` — o motivo do aviso é o título do bloco; o destino é o número da equipe (Avisos). */
+export const notifyTeamConfigSchema = z.strictObject({});
+
+/**
+ * Nó `sale_approved` — Venda aprovada. `valor` aceita `{{variável}}` ou número
+ * ("197,00"); vazio = mantém o valor que o negócio já tem.
+ */
+export const saleApprovedConfigSchema = z.strictObject({
+  valor: z.string().max(200),
+});
+
+/**
+ * Nó `pixel` — envia à Meta um evento padrão para o lead que veio de anúncio.
+ * `chave` identifica o envio no livro-razão (um envio por lead e por bloco).
+ */
+export const pixelConfigSchema = z.strictObject({
+  evento: z.string().max(40),
+  chave: z.string().uuid(),
+});
+
+/** Nó `flow_jump` — Conexão de fluxo: encerra este e inscreve o contato no fluxo escolhido. */
+export const flowJumpConfigSchema = z.strictObject({
+  flow_pointer_id: z.string().max(64),
+});
+
+/**
  * One rule of a `condition` node. In `branching: 'per_check'` it IS a branch,
  * so it carries the stable id an edge references and the label the handle shows
  * — identity lives on the rule itself, never in a parallel array that would
@@ -923,6 +973,61 @@ export const flowNodeSchema = z.discriminatedUnion('type', [
       y: z.number(),
     }),
     config: setSectorConfigSchema,
+  }),
+  // Distribuidor: divide os leads entre atendentes.
+  z.strictObject({
+    id: z.string().min(1),
+    type: z.literal('distribute'),
+    label: z.string().min(1).max(60),
+    position: z.strictObject({
+      x: z.number(),
+      y: z.number(),
+    }),
+    config: distributeConfigSchema,
+  }),
+  // Notificar equipe.
+  z.strictObject({
+    id: z.string().min(1),
+    type: z.literal('notify_team'),
+    label: z.string().min(1).max(60),
+    position: z.strictObject({
+      x: z.number(),
+      y: z.number(),
+    }),
+    config: notifyTeamConfigSchema,
+  }),
+  // Venda aprovada.
+  z.strictObject({
+    id: z.string().min(1),
+    type: z.literal('sale_approved'),
+    label: z.string().min(1).max(60),
+    position: z.strictObject({
+      x: z.number(),
+      y: z.number(),
+    }),
+    config: saleApprovedConfigSchema,
+  }),
+  // Pixel (Meta).
+  z.strictObject({
+    id: z.string().min(1),
+    type: z.literal('pixel'),
+    label: z.string().min(1).max(60),
+    position: z.strictObject({
+      x: z.number(),
+      y: z.number(),
+    }),
+    config: pixelConfigSchema,
+  }),
+  // Conexão de fluxo.
+  z.strictObject({
+    id: z.string().min(1),
+    type: z.literal('flow_jump'),
+    label: z.string().min(1).max(60),
+    position: z.strictObject({
+      x: z.number(),
+      y: z.number(),
+    }),
+    config: flowJumpConfigSchema,
   }),
   // End node: terminal state
   z.strictObject({

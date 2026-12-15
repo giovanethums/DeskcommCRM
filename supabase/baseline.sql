@@ -101882,3 +101882,8 @@ begin
   end if;
 end
 $migration_9720$;
+
+-- ---- contagem do Distribuidor (migration 9721) ----
+create index if not exists followup_enrollment_events_distribuido
+  on public.followup_enrollment_events (organization_id, node_id, created_at)
+  where event_type = 'distribuido';

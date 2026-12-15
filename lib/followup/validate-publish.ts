@@ -3,6 +3,7 @@ import type { FollowupFlowSurface, TriggerConfig } from './api-schemas';
 import { branchIdForCondition, nodeBranches } from './graph-schema';
 import { rotuloDoRamo } from './rotulo-do-ramo';
 import type { NomesDeValor } from './vocabulario';
+import { EVENTOS_DO_PIXEL } from './vocabulario';
 import type { EtapaCitada } from './etapas-citadas';
 import type { ModelosDaConta } from './modelos-citados';
 import { recusaDeMotivoForaDoVocabulario } from '../leads/motivo-da-perda';
@@ -55,6 +56,12 @@ export const PUBLISH_ERROR_CODES = [
   'operacao_sem_campo',
   // Departamento sem setor escolhido.
   'setor_ausente',
+  // Distribuidor sem atendente.
+  'distribuidor_sem_atendente',
+  // Pixel sem evento escolhido.
+  'pixel_sem_evento',
+  // Conexão de fluxo sem fluxo de destino (ou apontando para si mesmo).
+  'fluxo_de_destino_ausente',
   // Seguimento do #3056 — o modelo de mensagem do passo não existe nesta conta
   // (importado de outra, ou apagado): o motor lançaria a cada envio.
   'modelo_inexistente',
@@ -295,8 +302,8 @@ function cicloDoEncadeamento(
  * recusava em silêncio; a recusa aqui é o erro que a pessoa lê no editor.
  */
 export const NOS_DA_SUPERFICIE: Record<FollowupFlowSurface, readonly NodeType[]> = {
-  followup: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'field_ops', 'set_sector', 'end'],
-  crm_automation: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'field_ops', 'set_sector', 'end'],
+  followup: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'field_ops', 'set_sector', 'distribute', 'notify_team', 'sale_approved', 'pixel', 'flow_jump', 'end'],
+  crm_automation: ['trigger', 'wait', 'condition', 'ai_classify', 'match_reply', 'repeat', 'action', 'internal_task', 'move_lead', 'edit_lead_tag', 'randomizer', 'http_request', 'field_ops', 'set_sector', 'distribute', 'notify_team', 'sale_approved', 'pixel', 'flow_jump', 'end'],
   atendimento: ['trigger', 'collect', 'skill', 'end'],
 };
 
@@ -452,6 +459,11 @@ export const CONTA_NO_TETO: Record<NodeType, boolean> = {
   http_request: false, // chama outro sistema, não fala com o cliente
   field_ops: false, // altera campos do negócio
   set_sector: false, // muda o departamento da conversa
+  distribute: false, // escolhe o atendente
+  notify_team: false, // avisa a equipe, não o cliente
+  sale_approved: false, // marca a venda
+  pixel: false, // avisa a plataforma de anúncio
+  flow_jump: false, // troca de fluxo
   end: false, // desfecho
 };
 
@@ -959,6 +971,19 @@ function conferirSetor(
   }
 }
 
+/** Blocos do fork: o que cada um precisa ter escolhido para publicar. */
+function conferirBlocosDoFork(node: FlowNode, errors: PublishValidationError[]): void {
+  if (node.type === 'distribute' && !node.config.atendentes.some((a) => a.user_id)) {
+    errors.push({ node_id: node.id, code: 'distribuidor_sem_atendente', message: `A caixa "${node.label}" não tem atendente para receber os leads.` });
+  }
+  if (node.type === 'pixel' && !(EVENTOS_DO_PIXEL as readonly string[]).includes(node.config.evento)) {
+    errors.push({ node_id: node.id, code: 'pixel_sem_evento', message: `A caixa "${node.label}" não tem evento escolhido.` });
+  }
+  if (node.type === 'flow_jump' && !node.config.flow_pointer_id) {
+    errors.push({ node_id: node.id, code: 'fluxo_de_destino_ausente', message: `A caixa "${node.label}" não tem o fluxo de destino escolhido.` });
+  }
+}
+
 /** Operações de campos publicadas: ao menos uma, e todas com o campo (e a origem, no copiar). */
 function conferirOperacoes(
   node: Extract<FlowNode, { type: 'field_ops' }>,
@@ -1190,7 +1215,8 @@ export function validateFlowForPublish(
       }
     }
 
-    const endNodes = nodes.filter((n) => n.type === 'end');
+    // Conexão de fluxo também termina o fluxo (o contato segue no outro).
+    const endNodes = nodes.filter((n) => n.type === 'end' || n.type === 'flow_jump');
     const canReachEnd = bfsReachable(endNodes.map((n) => n.id), inEdges);
     for (const node of [...nodes].sort(byId)) {
       if (reachable.has(node.id) && !canReachEnd.has(node.id)) {
@@ -1350,6 +1376,7 @@ export function validateFlowForPublish(
     if (node.type === 'http_request') conferirEnderecoDaApi(node, errors);
     if (node.type === 'field_ops') conferirOperacoes(node, errors);
     if (node.type === 'set_sector') conferirSetor(node, errors);
+    conferirBlocosDoFork(node, errors);
     if (node.type === 'action' && contexto.modelos !== undefined) {
       const { prontos, doCanal } = contexto.modelos;
       const cfg = node.config;

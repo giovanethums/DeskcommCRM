@@ -146,6 +146,11 @@ const TIPO_DO_NO: Record<FlowNode["type"], string> = {
   http_request: "API",
   field_ops: "Operações de campos",
   set_sector: "Departamento",
+  distribute: "Distribuidor",
+  notify_team: "Notificar equipe",
+  sale_approved: "Venda aprovada",
+  pixel: "Pixel",
+  flow_jump: "Conexão de fluxo",
   end: "Fim",
 };
 
@@ -228,6 +233,16 @@ export function resumoDoNo(node: FlowNode): NoDoDossie {
       };
     case "set_sector":
       return { ...base, resumo: "manda a conversa para um departamento — sem mensagem ao cliente" };
+    case "distribute":
+      return { ...base, resumo: `distribui o lead entre ${node.config.atendentes.length} atendente(s) por porcentagem — sem mensagem ao cliente` };
+    case "notify_team":
+      return { ...base, resumo: "avisa a equipe pelo WhatsApp da equipe — sem mensagem ao cliente" };
+    case "sale_approved":
+      return { ...base, resumo: "marca o negócio como ganho (venda aprovada) — sem mensagem ao cliente" };
+    case "pixel":
+      return { ...base, resumo: `envia o evento ${node.config.evento || "(sem evento)"} à Meta — sem mensagem ao cliente` };
+    case "flow_jump":
+      return { ...base, resumo: "encerra este fluxo e começa outro" };
     case "field_ops":
       return { ...base, resumo: `altera ${node.config.operacoes.length} campo(s) do negócio — sem mensagem ao cliente` };
     case "http_request":
@@ -545,6 +560,12 @@ export function descreveEvento(
         detalhe: texto(p.error) ?? texto(p.codigo),
         ...motor,
       };
+    case "bloco_falhou":
+      // Fork do Giovane: Distribuidor, Notificar equipe, Venda aprovada ou Pixel
+      // não conseguiram fazer o efeito; o fluxo seguiu.
+      return { titulo: "O bloco não conseguiu fazer a ação", detalhe: texto(p.error) ?? texto(p.tipo), ...motor };
+    case "distribuido":
+      return { titulo: "Distribuído para um atendente", detalhe: null, ...motor };
     case "waiting_for_taken_slot":
       // A espera "imune à resposta" libera a vaga do contato; outro fluxo entrou
       // nela enquanto esta dormia. Adiar NÃO é falhar — sem esta linha a trilha

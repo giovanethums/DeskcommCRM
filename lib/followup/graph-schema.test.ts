@@ -47,6 +47,11 @@ describe('graph-schema', () => {
         'http_request',
         'field_ops',
         'set_sector',
+        'distribute',
+        'notify_team',
+        'sale_approved',
+        'pixel',
+        'flow_jump',
         'end',
       ]);
     });

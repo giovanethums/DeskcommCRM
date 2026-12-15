@@ -26,6 +26,7 @@ import { RandomizerForm } from "./forms/RandomizerForm";
 import { HttpRequestForm } from "./forms/HttpRequestForm";
 import { FieldOpsForm } from "./forms/FieldOpsForm";
 import { SetSectorForm } from "./forms/SetSectorForm";
+import { DistributeForm, FlowJumpForm, NotifyTeamForm, PixelForm, SaleApprovedForm } from "./forms/BlocosDoForkForm";
 import { RepeatForm } from "./forms/RepeatForm";
 import { SkillForm } from "./forms/SkillForm";
 import { WaitForm } from "./forms/WaitForm";
@@ -181,6 +182,21 @@ export function NodeConfigPanel({
         )}
         {type === "set_sector" && (
           <SetSectorForm config={node.data.config as ConfigOf<"set_sector">} onChange={(config) => onChange({ config })} />
+        )}
+        {type === "distribute" && (
+          <DistributeForm config={node.data.config as ConfigOf<"distribute">} onChange={(config) => onChange({ config })} />
+        )}
+        {type === "notify_team" && <NotifyTeamForm />}
+        {type === "sale_approved" && (
+          <SaleApprovedForm config={node.data.config as ConfigOf<"sale_approved">} onChange={(config) => onChange({ config })} />
+        )}
+        {type === "pixel" && <PixelForm config={node.data.config as ConfigOf<"pixel">} onChange={(config) => onChange({ config })} />}
+        {type === "flow_jump" && (
+          <FlowJumpForm
+            config={node.data.config as ConfigOf<"flow_jump">}
+            onChange={(config) => onChange({ config })}
+            {...(flowId !== undefined ? { fluxoAtualId: flowId } : {})}
+          />
         )}
         {type === "field_ops" && (
           <FieldOpsForm config={node.data.config as ConfigOf<"field_ops">} onChange={(config) => onChange({ config })} />

@@ -37,6 +37,7 @@ import { flowGraphSchema, HTTP_SUCESSO_BRANCH_ID, type FlowGraph, type FlowNode,
 import { chamarApiDoFluxo } from "./chamada-de-api";
 import { operarCamposDoLead } from "./operacoes-de-campo";
 import { definirSetorDoFluxo } from "./setor-do-fluxo";
+import { executarBlocoDeEfeito, saltarParaOutroFluxo, type ItemDoBloco } from "./blocos-de-efeito";
 import { TETO_DE_PASSOS_DO_MOTOR } from "./custo-no-motor";
 import { enviosJaFeitos, redacoesDoPasso, redacoesNaOrdemDaVez } from "./variacoes-do-passo";
 import {
@@ -316,6 +317,18 @@ export interface AdminClient {
     enrollment_id: string;
     config: Extract<FlowNode, { type: "http_request" }>["config"];
   }): Promise<{ ok: boolean; status: number | null }>;
+  /**
+   * Blocos de efeito do fork (Distribuidor, Notificar equipe, Venda aprovada,
+   * Pixel): `lib/followup/blocos-de-efeito.ts`. Opcional como os irmãos.
+   */
+  executarBlocoDeEfeito?(item: ItemDoBloco): Promise<void>;
+  /** Conexão de fluxo: inscreve o contato em outro fluxo, depois do fim desta inscrição. */
+  saltarParaOutroFluxo?(item: {
+    organization_id: string;
+    contact_id: string;
+    enrollment_id: string;
+    config: Extract<FlowNode, { type: "flow_jump" }>["config"];
+  }): Promise<void>;
   /** Departamento: põe a conversa do contato no setor. Opcional como os irmãos. */
   definirSetorDoFluxo?(item: {
     organization_id: string;
@@ -917,6 +930,44 @@ async function applyResult(
       });
     }
   }
+  if (
+    result.kind === "advance" &&
+    !isReplay &&
+    (node.type === "distribute" || node.type === "notify_team" || node.type === "sale_approved" || node.type === "pixel")
+  ) {
+    try {
+      await db.executarBlocoDeEfeito?.({
+        organization_id: enrollment.organization_id,
+        contact_id: enrollment.contact_id,
+        conversation_id: enrollment.conversation_id ?? null,
+        lead_id: enrollment.lead_id ?? null,
+        enrollment_id: enrollment.id,
+        idem_key: idemKey,
+        node,
+      });
+    } catch (err) {
+      logger.warn("followup_bloco_de_efeito_failed", {
+        organization_id: enrollment.organization_id,
+        enrollment_id: enrollment.id,
+        node_id: node.id,
+        node_type: node.type,
+        error: err instanceof Error ? err.message.slice(0, 200) : String(err),
+      });
+      // A falha vira linha na trilha da inscrição, como a do mover no funil.
+      try {
+        await db.insertEnrollmentEvent({
+          organization_id: enrollment.organization_id,
+          enrollment_id: enrollment.id,
+          node_id: node.id,
+          event_type: "bloco_falhou",
+          payload: { tipo: node.type, error: err instanceof Error ? err.message.slice(0, 200) : String(err) },
+          idempotency_key: `${idemKey}:falha`,
+        });
+      } catch {
+        // o registro nunca derruba o tick
+      }
+    }
+  }
   if (result.kind === "advance" && !isReplay && node.type === "edit_lead_tag") {
     try {
       await db.editarTagDoLead?.({
@@ -1039,6 +1090,25 @@ async function applyResult(
   }
 
   await db.updateEnrollment(enrollment.id, enrollment.organization_id, patch);
+
+  // Conexão de fluxo: só agora, com esta inscrição encerrada (uma inscrição viva por contato).
+  if (result.kind === "complete" && !isReplay && node.type === "flow_jump") {
+    try {
+      await db.saltarParaOutroFluxo?.({
+        organization_id: enrollment.organization_id,
+        contact_id: enrollment.contact_id,
+        enrollment_id: enrollment.id,
+        config: node.config,
+      });
+    } catch (err) {
+      logger.warn("followup_flow_jump_failed", {
+        organization_id: enrollment.organization_id,
+        enrollment_id: enrollment.id,
+        node_id: node.id,
+        error: err instanceof Error ? err.message.slice(0, 200) : String(err),
+      });
+    }
+  }
 
   if (
     result.kind === "advance" &&
@@ -1964,6 +2034,12 @@ export function createSupabaseAdminClient(admin: SupabaseClient): AdminClient {
      */
     async definirSetorDoFluxo(item) {
       return definirSetorDoFluxo(admin, item);
+    },
+    async executarBlocoDeEfeito(item) {
+      return executarBlocoDeEfeito(admin, item);
+    },
+    async saltarParaOutroFluxo(item) {
+      return saltarParaOutroFluxo(admin, item);
     },
     async operarCamposDoLead(item) {
       return operarCamposDoLead(admin, item);

@@ -1032,3 +1032,19 @@ export const OPERACOES_DE_CAMPO_NA_TELA: Record<"definir" | "somar" | "subtrair"
   copiar: "Copiar de outro campo",
   limpar: "Limpar",
 };
+
+/**
+ * Os eventos do bloco Pixel (fork do Giovane), como a tela os mostra. São os
+ * eventos padrão da Meta que a conversão de conversa aceita — a mesma lista de
+ * `EVENTOS_DA_META` (`lib/conversoes/regras-meta.ts`), vigiada pelo teste do
+ * bloco. A compra (`Purchase`) não está aqui: ela sai sozinha quando o negócio
+ * vira ganho (bloco Venda aprovada).
+ */
+export const EVENTOS_DO_PIXEL_NA_TELA: Record<"LeadSubmitted" | "QualifiedLead" | "InitiateCheckout" | "AddToCart" | "ViewContent", string> = {
+  LeadSubmitted: "Lead enviado",
+  QualifiedLead: "Lead qualificado",
+  InitiateCheckout: "Início de compra",
+  AddToCart: "Adicionou ao carrinho",
+  ViewContent: "Viu o conteúdo",
+};
+export const EVENTOS_DO_PIXEL = Object.keys(EVENTOS_DO_PIXEL_NA_TELA) as Array<keyof typeof EVENTOS_DO_PIXEL_NA_TELA>;

@@ -81,6 +81,16 @@ export function toFlowNode(n: RFNode): FlowNode {
       return { ...shared, type, config: n.data.config as ConfigOf<"edit_lead_tag"> };
     case "set_sector":
       return { ...shared, type, config: n.data.config as ConfigOf<"set_sector"> };
+    case "distribute":
+      return { ...shared, type, config: n.data.config as ConfigOf<"distribute"> };
+    case "notify_team":
+      return { ...shared, type, config: n.data.config as ConfigOf<"notify_team"> };
+    case "sale_approved":
+      return { ...shared, type, config: n.data.config as ConfigOf<"sale_approved"> };
+    case "pixel":
+      return { ...shared, type, config: n.data.config as ConfigOf<"pixel"> };
+    case "flow_jump":
+      return { ...shared, type, config: n.data.config as ConfigOf<"flow_jump"> };
     case "field_ops":
       return { ...shared, type, config: n.data.config as ConfigOf<"field_ops"> };
     case "http_request":
